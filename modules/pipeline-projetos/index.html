@@ -3,9 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Pipeline de Projetos · Quintaluz</title>
+<title>Pipeline de Projetos · Bendito Café</title>
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="../../assets/favicon.png" type="image/png" sizes="64x64">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../../shared/portal-tokens.css">
+<script src="../../shared/portal-tema.js"></script>
 <link rel="stylesheet" href="../../shared/portal-style.css">
 <link rel="stylesheet" href="../../shared/portal-print.css">
 <link rel="stylesheet" href="style.css">
@@ -312,7 +317,7 @@
   renderPortalTopbar({
     moduleName: 'Pipeline de Projetos',
     backHref: '../../index.html',
-    logoHref: '../../assets/quintaluz-logo.svg'
+    logoHref: '../../assets/bendito-cafe-logo.svg'
   });
 </script>
 <script src="projetos-publicados.js"></script>
@@ -325,7 +330,7 @@
   document.getElementById('btnRestaurarDemo').addEventListener('click', function () {
     if (!confirm('Apagar as edições feitas neste navegador e voltar aos dados de exemplo?')) return;
     try {
-      ['quintaluz_cafes_pipeline_projetos_v2', 'quintaluz_cafes_pipeline_rfps_v2', 'quintaluz_pipeline_edit_unlocked']
+      ['bendito_cafe_pipeline_projetos_v2', 'bendito_cafe_pipeline_rfps_v2', 'bendito_cafe_pipeline_edit_unlocked']
         .forEach(function (k) { localStorage.removeItem(k); });
     } catch (e) {}
     location.reload();

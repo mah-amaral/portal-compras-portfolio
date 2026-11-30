@@ -7,7 +7,7 @@ compartilhado sozinho, fora do contexto do Portal).
 Uso:
     python build_standalone.py
 
-Gera: dist/analise_itens_quintaluz.html
+Gera: dist/analise_itens_bendito_cafe.html
 
 Atencao: por conter a base linha a linha (~250 mil registros), o arquivo
 gerado fica bem maior que o dos outros modulos (dezenas de MB). Para
@@ -60,7 +60,7 @@ def main():
     html = html.replace('<script src="dashboard.js"></script>', '<script>\n' + dashboard_js + '\n</script>')
 
     os.makedirs(OUT_DIR, exist_ok=True)
-    out_path = os.path.join(OUT_DIR, 'analise_itens_quintaluz.html')
+    out_path = os.path.join(OUT_DIR, 'analise_itens_bendito_cafe.html')
     with open(out_path, 'w', encoding='utf-8') as f:
         f.write(html)
 

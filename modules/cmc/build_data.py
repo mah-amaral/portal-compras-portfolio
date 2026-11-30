@@ -219,9 +219,9 @@ def compute_scope(scope, top_n_heatmap=None, casa_stats=None):
 # CMC acima (kpis/ranking/melhores/piores/scatter/geo/heatmap), reaproveitada
 # pelo dashboard.js atraves de nomes de campo identicos (vendas_total,
 # custo_total, cmc_geral_pct, etc.). A "categoria" (Alimentos/Cafes/Bebidas)
-# do CMC nao existe na base de CMV; usamos a coluna VERTICAL (Cafeteria/Quiosque/
-# Bistro) no lugar, ja que tem a mesma cardinalidade (3 valores) e o mesmo
-# papel de "3a dimensao" nos graficos de Visao Geral e na Geolocalizacao.
+# do CMC nao existe na base de CMV; usamos a coluna VERTICAL (formato de loja: Rua/
+# Shopping/Quiosque/Corporativo) no lugar, no mesmo papel de "dimensao extra"
+# nos graficos de Visao Geral e na Geolocalizacao.
 #
 # Formula (conforme especificado): CMV % = CMV / RECEITA LIQUIDA. A coluna
 # CMV na base vem negativa (convencao contabil); usamos abs(CMV) para obter
@@ -229,8 +229,8 @@ def compute_scope(scope, top_n_heatmap=None, casa_stats=None):
 # na planilha (conferido: abs(CMV)/RECEITA LIQUIDA reproduz exatamente essa
 # coluna, diferenca 0.0 em todas as linhas testadas).
 # =============================================================================
-VERTICAL_KEYS = {'CAFETERIA': 'cafeteria', 'QUIOSQUE': 'quiosque', 'BISTRO': 'bistro'}
-VERTICAL_LABELS = {'cafeteria': 'Cafeteria', 'quiosque': 'Quiosque', 'bistro': 'Bistrô'}
+VERTICAL_KEYS = {'RUA': 'rua', 'SHOPPING': 'shopping', 'QUIOSQUE': 'quiosque', 'CORPORATIVO': 'corporativo'}
+VERTICAL_LABELS = {'rua': 'Loja de rua', 'shopping': 'Shopping', 'quiosque': 'Quiosque', 'corporativo': 'Corporativo'}
 
 
 def compute_scope_cmv(scope, top_n_heatmap=None, casa_stats=None):

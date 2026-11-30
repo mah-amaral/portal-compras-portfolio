@@ -1,10 +1,10 @@
 """
 Cruzamento entre os nomes de casa usados na base BRUTA de notas fiscais
-(coluna FANTASIA/CASAS, nomes por extenso — ex: "QUINTALUZ CAFE MIRANTE") e os
-codigos usados nas bases de CMC e CMV (coluna CASA/CASAS — ex: "QC-MIRANTE").
+(coluna FANTASIA/CASAS, nomes por extenso — ex: "BENDITO CAFE BOTAFOGO") e os
+codigos usados nas bases de CMC e CMV (coluna CASA/CASAS — ex: "BC-BOTAFOGO").
 
 Os dois mapas sao montados a partir do catalogo ficticio de lojas
-(shared_py/catalogo_ficticio.py). Lojas sem codigo (ex.: o quiosque sazonal)
+(shared_py/catalogo_ficticio.py). Lojas sem codigo (ex.: o quiosque do aeroporto)
 ficam de fora de proposito — servem de exemplo de loja sem correspondencia.
 """
 from catalogo_ficticio import CASAS

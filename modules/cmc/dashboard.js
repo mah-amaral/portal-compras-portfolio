@@ -41,12 +41,12 @@ const fmtBRL = (v) => new Intl.NumberFormat('pt-BR', {style:'currency', currency
 const fmtNum = (v) => new Intl.NumberFormat('pt-BR').format(Math.round(v));
 const fmtPct1 = (v) => (v===null||v===undefined) ? '—' : v.toFixed(1).replace('.', ',') + '%';
 
-const CHART_PALETTE = ['#0E6E6E','#C98A3B','#5B7FBF','#8A5AC9','#2F8F5B','#C0442C','#3E5C76','#94A0AF','#B8895A','#6B8F3E'];
-const SUBCAT_COLORS = ['#C98A3B','#8A5AC9','#5B7FBF'];
+const CHART_PALETTE = [cor('--serie-1'),cor('--serie-2'),cor('--serie-4'),cor('--serie-7'),cor('--serie-3'),cor('--serie-5'),cor('--serie-8'),cor('--serie-12'),cor('--serie-9'),cor('--serie-10')];
+const SUBCAT_COLORS = [cor('--serie-2'),cor('--serie-7'),cor('--serie-4'),cor('--serie-3')];   // uma cor por formato de loja
 
 Chart.defaults.font.family = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
 Chart.defaults.font.size = 11.5;
-Chart.defaults.color = '#5B6472';
+Chart.defaults.color = cor('--text-soft');
 
 function cmcClass(v){
   if(META===null||META===undefined) return 'warn'; // sem meta: badge neutro (unica cor), sem julgamento de bom/ruim
@@ -273,7 +273,7 @@ function renderEvolucao(){
   if(chartEvolucao) chartEvolucao.destroy();
   const serie = DATA.monthly_trend;
   const datasets = [
-    {label:`${cfg.label} Geral`, data: serie.map(r=>r.cmc_geral_pct), borderColor:'#0E6E6E', backgroundColor:'rgba(14,110,110,0.08)', fill:true, tension:.3, pointRadius:4, pointBackgroundColor:'#0E6E6E'},
+    {label:`${cfg.label} Geral`, data: serie.map(r=>r.cmc_geral_pct), borderColor:cor('--accent'), backgroundColor:corA('--accent', 0.08), fill:true, tension:.3, pointRadius:4, pointBackgroundColor:cor('--accent')},
   ].concat(cfg.subcats.map((s,i) => ({
     label: s.label,
     data: serie.map(r => r[`cmc_${s.key}_pct`]),
@@ -286,7 +286,7 @@ function renderEvolucao(){
     options:{
       responsive:true, maintainAspectRatio:false,
       plugins:{legend:{position:'bottom', labels:{boxWidth:10}}, tooltip:{callbacks:{label:(ctx)=>' '+ctx.dataset.label+': '+ctx.parsed.y.toFixed(1)+'%'}}},
-      scales:{ y:{ ticks:{callback:(v)=>v+'%'}, grid:{color:'#EEF0F3'} }, x:{ grid:{display:false} } }
+      scales:{ y:{ ticks:{callback:(v)=>v+'%'}, grid:{color:cor('--grid')} }, x:{ grid:{display:false} } }
     }
   });
 }
@@ -298,7 +298,7 @@ function renderComposicao(){
     type:'doughnut',
     data:{
       labels: cfg.subcats.map(s=>s.label),
-      datasets:[{ data: cfg.subcats.map(s=>k[`vendas_${s.key}`]), backgroundColor: SUBCAT_COLORS, borderWidth:2, borderColor:'#fff' }]
+      datasets:[{ data: cfg.subcats.map(s=>k[`vendas_${s.key}`]), backgroundColor: SUBCAT_COLORS, borderWidth:2, borderColor:cor('--surface') }]
     },
     options:{
       responsive:true, maintainAspectRatio:false,
@@ -318,7 +318,7 @@ function renderCategoria(){
     options:{
       responsive:true, maintainAspectRatio:false,
       plugins:{ legend:{display:false}, tooltip:{callbacks:{label:(ctx)=>' '+ctx.parsed.y.toFixed(1)+'%'}} },
-      scales:{ y:{ ticks:{callback:(v)=>v+'%'}, grid:{color:'#EEF0F3'} }, x:{ grid:{display:false} } }
+      scales:{ y:{ ticks:{callback:(v)=>v+'%'}, grid:{color:cor('--grid')} }, x:{ grid:{display:false} } }
     }
   });
 }
@@ -516,12 +516,10 @@ function renderRanking(){
 let heatmapSearchTerm = '';
 
 function heatmapCellStyle(v){
-  if(v===null||v===undefined) return {bg:'#FAFBFC', color:'var(--text-faint)', text:'—'};
+  if(v===null||v===undefined) return {bg:cor('--surface-2'), color:'var(--text-faint)', text:'—'};
   const t = Math.max(0, Math.min(1, (v-15)/25)); // 15%=claro, 40%+=vermelho forte
-  const r = Math.round(243 + (192-243)*t);
-  const g = Math.round(244 + (68-244)*t);
-  const b = Math.round(247 + (44-247)*t);
-  return {bg:`rgb(${r},${g},${b})`, color: t>0.5 ? '#fff':'var(--text)', text: v.toFixed(0)+'%'};
+  const leg = legivel(misturarCor('--heat-0', '--red', t));
+  return {bg: leg.bg, color: leg.color, text: v.toFixed(0)+'%'};
 }
 
 function renderHeatmapBody(){
@@ -548,7 +546,7 @@ function renderHeatmapBody(){
 
 function renderHeatmap(){
   const {meses} = DATA.heatmap_casa_mes;
-  let head = '<thead><tr><th style="position:sticky;left:0;background:#fff;">Loja</th>';
+  let head = '<thead><tr><th style="position:sticky;left:0;background:var(--surface);">Loja</th>';
   meses.forEach(m => head += `<th class="num">${monthLabels[m]}</th>`);
   head += '</tr></thead><tbody></tbody>';
   document.getElementById('heatmapCasaMes').innerHTML = head;
@@ -571,7 +569,7 @@ function renderScatter(){
       datasets:[{
         label:'Lojas',
         data: items.map(it => ({x: it.vendas_total, y: it.cmc_pct, casa: it.casa})),
-        backgroundColor: items.map(it => cmcClass(it.cmc_pct)==='good' ? '#0E6E6ECC' : cmcClass(it.cmc_pct)==='warn' ? '#C98A3BCC' : '#C0442CCC'),
+        backgroundColor: items.map(it => cmcClass(it.cmc_pct)==='good' ? corA('--green', 0.8) : cmcClass(it.cmc_pct)==='warn' ? corA('--amber', 0.8) : corA('--red', 0.8)),
         pointRadius:6, pointHoverRadius:9,
       }]
     },
@@ -582,8 +580,8 @@ function renderScatter(){
         tooltip:{callbacks:{label:(ctx)=> ctx.raw.casa + ': ' + fmtBRL(ctx.raw.x) + ' · ' + cfg.label + ' ' + ctx.raw.y.toFixed(1)+'%'}}
       },
       scales:{
-        x:{ title:{display:true,text:'Vendas totais (R$)'}, ticks:{callback:(v)=>fmtBRL(v)}, grid:{color:'#EEF0F3'} },
-        y:{ title:{display:true,text:cfg.label+' (%)'}, grid:{color:'#EEF0F3'} }
+        x:{ title:{display:true,text:'Vendas totais (R$)'}, ticks:{callback:(v)=>fmtBRL(v)}, grid:{color:cor('--grid')} },
+        y:{ title:{display:true,text:cfg.label+' (%)'}, grid:{color:cor('--grid')} }
       }
     }
   });
@@ -627,14 +625,14 @@ function renderGeoMatrix(){
         html += '<td class="geo-empty">—</td>';
       } else {
         const st = cmcClass(cell.cmc_pct);
-        const bg = st === 'good' ? 'var(--accent-soft)' : st === 'warn' ? 'var(--amber-soft)' : '#FBEAE6';
-        const color = st === 'good' ? 'var(--accent-dark)' : st === 'warn' ? '#8A5A20' : 'var(--red)';
+        const bg = st === 'good' ? 'var(--green-soft)' : st === 'warn' ? 'var(--amber-soft)' : cor('--red-soft');
+        const color = st === 'good' ? 'var(--green-dark)' : st === 'warn' ? cor('--amber-dark') : 'var(--red)';
         html += `<td style="background:${bg};color:${color};">${fmtPct1(cell.cmc_pct)}<span class="geo-sub">${fmtBRL(cell.vendas_total)}</span></td>`;
       }
     });
     html += '</tr>';
   });
-  html += `<tr class="geo-total"><td class="geo-label" style="background:var(--accent-dark);color:#fff;">TOTAL</td>` +
+  html += `<tr class="geo-total"><td class="geo-label" style="background:var(--accent-dark);color:var(--on-accent);">TOTAL</td>` +
     regioes.map(reg => `<td>${totalByRegiao[reg] ? fmtPct1(totalByRegiao[reg].cmc_pct) : '—'}</td>`).join('') +
     '</tr></tbody>';
   table.innerHTML = html;
@@ -667,7 +665,7 @@ function renderGeoBar(){
         tooltip: {callbacks: {label: (ctx) => ctx.parsed.y === null ? ' sem dado' : ' ' + ctx.dataset.label + ': ' + ctx.parsed.y.toFixed(1) + '%'}}
       },
       scales: {
-        y: {ticks: {callback: (v) => v + '%'}, grid: {color: '#EEF0F3'}},
+        y: {ticks: {callback: (v) => v + '%'}, grid:{color:cor('--grid')}},
         x: {grid: {display: false}}
       }
     }
@@ -706,8 +704,11 @@ function renderGeoTreemap(){
       cell.className = 'treemap-cell' + (cShare < 0.15 ? ' small' : '');
       cell.style.flex = `1 1 ${Math.max(cShare * 100, 28)}%`;
       cell.style.minHeight = (40 + cShare * 90) + 'px';
-      cell.style.background = CHART_PALETTE[gi % CHART_PALETTE.length];
-      cell.style.opacity = (0.55 + 0.45 * (1 - ci / regiao.children.length)).toFixed(2);
+      // tom mais claro para as lojas menores (mistura com o card, em vez de opacidade, para o texto manter o contraste)
+      const fundo = misturarCor('--surface', CHART_PALETTE[gi % CHART_PALETTE.length], 0.55 + 0.45 * (1 - ci / regiao.children.length));
+      const leg = legivel(fundo);
+      cell.style.background = leg.bg;
+      cell.style.color = leg.color;
       cell.innerHTML = `<div class="name">${child.name}</div><div class="value">${fmtBRL(child.value)}</div>`;
       inner.appendChild(cell);
     });
@@ -747,7 +748,7 @@ renderHeatmap();
 } catch(err) {
   console.error('Erro ao montar o modulo de CMC:', err);
   document.body.insertAdjacentHTML('afterbegin',
-    '<div style="background:#C0442C;color:#fff;padding:14px 24px;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;font-size:13px;">' +
+    '<div style="background:var(--red);color:var(--on-accent);padding:14px 24px;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;font-size:13px;">' +
     '<strong>Erro ao carregar o módulo:</strong> ' + (err && err.message ? err.message : err) +
     '</div>');
 }

@@ -9,14 +9,14 @@
  *     renderPortalTopbar({
  *       moduleName: 'Fornecedores',
  *       backHref: '../../index.html',
- *       logoHref: '../../assets/quintaluz-logo.svg'
+ *       logoHref: '../../assets/bendito-cafe-logo.svg'
  *     });
  *   </script>
  */
 function renderPortalTopbar(opts){
   const moduleName = (opts && opts.moduleName) || 'Modulo';
   const backHref = (opts && opts.backHref) || '../../index.html';
-  const logoHref = (opts && opts.logoHref) || '../../assets/quintaluz-logo.svg';
+  const logoHref = (opts && opts.logoHref) || '../../assets/bendito-cafe-logo.svg';
 
   const target = document.getElementById('portalTopbar');
   if(!target){
@@ -27,7 +27,7 @@ function renderPortalTopbar(opts){
   target.className = 'portal-topbar';
   target.innerHTML = `
     <div class="brand-mini">
-      <img src="${logoHref}" alt="Quintaluz">
+      <img src="${logoHref}" alt="Bendito Café">
       <span class="crumb"><a class="crumb-home-link" href="${backHref}">Portal de Compras</a> <strong>/ ${moduleName}</strong></span>
     </div>
     <div class="topbar-actions">
@@ -37,4 +37,6 @@ function renderPortalTopbar(opts){
       </a>
     </div>
   `;
+  // botão claro/escuro (shared/portal-tema.js, carregado no <head>)
+  if(typeof criarBotaoTema === 'function') target.querySelector('.topbar-actions').prepend(criarBotaoTema());
 }

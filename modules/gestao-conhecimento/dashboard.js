@@ -109,7 +109,7 @@ Object.keys(CAROUSEL_DATA).forEach(id => renderCarousel(id, CAROUSEL_DATA[id]));
 } catch(err) {
   console.error('Erro ao montar a página:', err);
   document.body.insertAdjacentHTML('afterbegin',
-    '<div style="background:#C0442C;color:#fff;padding:14px 24px;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;font-size:13px;">' +
+    '<div style="background:var(--red);color:var(--on-accent);padding:14px 24px;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;font-size:13px;">' +
     '<strong>Erro ao carregar a página:</strong> ' + (err && err.message ? err.message : err) +
     '. Tente recarregar; se persistir, verifique se o arquivo foi aberto/baixado corretamente.' +
     '</div>');

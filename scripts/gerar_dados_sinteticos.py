@@ -1,5 +1,5 @@
 """
-Gera TODAS as bases de origem do portal com dados 100% sinteticos (Quintaluz Cafes, rede de cafeterias ficticia).
+Gera TODAS as bases de origem do portal com dados 100% sinteticos (Bendito Cafe, rede ficticia de 15 cafeterias).
 
 As planilhas seguem exatamente o esquema (abas, colunas e tipos) que os scripts build_data.py de cada modulo leem,
 entao nenhuma pagina precisa de alteracao de logica. Tudo e' derivado de uma semente fixa (SEED): rodar de novo
@@ -46,14 +46,20 @@ MESES = [f'2026-{m:02d}' for m in range(1, 9)]
 MESES_KPI = [f'2025-{m:02d}' for m in range(1, 13)] + MESES
 # cafeteria vende mais no frio (maio a agosto) e menos nas ferias de verao, quando os escritorios esvaziam
 SAZONALIDADE = {'01': 0.93, '02': 0.9, '03': 0.99, '04': 1.01, '05': 1.05, '06': 1.09, '07': 1.11, '08': 1.04}
-PEDIDOS_POR_MES = 90          # pedidos (notas) por mes para uma loja de porte 1.0
+# ajuste por formato: lojas corporativas esvaziam nas ferias; shoppings, estacoes e aeroportos enchem
+SAZONALIDADE_FORMATO = {
+    'CORPORATIVO': {'01': 0.82, '02': 0.92, '07': 0.88},
+    'SHOPPING': {'01': 1.05, '07': 1.07},
+    'QUIOSQUE': {'01': 1.06, '07': 1.06},
+}
+PEDIDOS_POR_MES = 105         # pedidos (notas) por mes para uma loja de porte 1.0
 ESCALA_QTD = 0.62           # porte de cafeteria: receita media de algumas centenas de milhares de reais por mes
 
 # =====================================================================================================================
 # Catalogo de itens de uma rede de cafeterias: GRUPO -> SUBGRUPO -> "NOME|UM|preco base". Itens genericos, sem marca.
 # =====================================================================================================================
 CATALOGO = {
-    'CAFES': {
+    'CAFE EM GRAO': {
         'CAFES ESPECIAIS': """CAFE ESPECIAL BLEND ESPRESSO GRAOS|KG|118
             CAFE ESPECIAL BOURBON AMARELO GRAOS|KG|142
             CAFE ESPECIAL CATUAI VERMELHO GRAOS|KG|134
@@ -67,17 +73,7 @@ CATALOGO = {
             CAFE VERDE ESPECIAL MICROLOTE|KG|78""",
         'CAFES TRADICIONAIS': """CAFE TORRADO BLEND TRADICIONAL GRAOS|KG|72
             CAFE MOIDO TRADICIONAL|KG|58
-            CAFE SOLUVEL GRANULADO|KG|96
-            CAPSULA DE CAFE ESPRESSO|UNID|2.2
             CAFE EM SACHE PARA COADOR|UNID|1.4""",
-        'CHAS E INFUSOES': """CHA PRETO EM FOLHAS|KG|160
-            CHA VERDE EM FOLHAS|KG|175
-            MATCHA EM PO|KG|420
-            CHAI LATTE EM PO|KG|88
-            INFUSAO DE FRUTAS VERMELHAS|KG|130
-            CHA DE CAMOMILA SACHE|UNID|0.45
-            CHA DE HORTELA SACHE|UNID|0.45
-            CHA MATE TOSTADO|KG|42""",
     },
     'LATICINIOS': {
         'LEITES': """LEITE INTEGRAL|LITRO|5.3
@@ -93,11 +89,8 @@ CATALOGO = {
         'QUEIJOS': """QUEIJO MUSSARELA FATIADO|KG|46
             QUEIJO PRATO FATIADO|KG|48
             QUEIJO MINAS FRESCAL|KG|38
-            QUEIJO CANASTRA MEIA CURA|KG|96
-            QUEIJO BRIE|KG|86
             CREAM CHEESE|KG|44
-            REQUEIJAO CREMOSO|KG|29
-            QUEIJO PARMESAO RALADO|KG|98""",
+            REQUEIJAO CREMOSO|KG|29""",
         'CREMES E MANTEIGAS': """MANTEIGA SEM SAL|KG|54
             MANTEIGA COM SAL|KG|52
             CREME DE LEITE FRESCO|LITRO|25
@@ -106,7 +99,7 @@ CATALOGO = {
             IOGURTE NATURAL INTEGRAL|KG|15
             IOGURTE GREGO|KG|26""",
     },
-    'PADARIA': {
+    'PANIFICACAO E CONFEITARIA': {
         'PAES': """PAO DE QUEIJO CONGELADO|KG|27
             CROISSANT DE MANTEIGA CONGELADO|UNID|4.1
             PAO NA CHAPA FRANCES|KG|17
@@ -114,118 +107,76 @@ CATALOGO = {
             PAO BRIOCHE|UNID|2.6
             CIABATTA|UNID|3.6
             BAGEL|UNID|3.9
-            PAO DE FERMENTACAO NATURAL|UNID|19
-            PAO DE MILHO|UNID|2.2""",
-        'SALGADOS ASSADOS': """FOLHADO DE PRESUNTO E QUEIJO|UNID|5.8
+            PAO DE FERMENTACAO NATURAL|UNID|19""",
+        'SALGADOS E LANCHES': """FOLHADO DE PRESUNTO E QUEIJO|UNID|5.8
             EMPADA DE FRANGO|UNID|5.2
             QUICHE DE ALHO PORO|UNID|11
-            ESFIHA ABERTA DE QUEIJO|UNID|4.6
-            CROISSANT RECHEADO PRESUNTO E QUEIJO|UNID|7.9""",
-    },
-    'CONFEITARIA': {
+            CROISSANT RECHEADO PRESUNTO E QUEIJO|UNID|7.9
+            SANDUICHE NATURAL DE FRANGO|UNID|9.4
+            WRAP DE LEGUMES|UNID|10.5""",
         'BOLOS E TORTAS': """BOLO DE CENOURA COM CHOCOLATE|UNID|42
             BOLO DE FUBA|UNID|34
             BOLO DE LARANJA|UNID|36
             TORTA DE LIMAO|UNID|68
             CHEESECAKE DE FRUTAS VERMELHAS|UNID|92
-            TORTA HOLANDESA|UNID|88
-            BOLO RED VELVET|UNID|96""",
+            TORTA HOLANDESA|UNID|88""",
         'DOCES E BISCOITOS': """COOKIE DE CHOCOLATE|UNID|4.3
             BROWNIE|UNID|6.6
             MUFFIN DE BLUEBERRY|UNID|6.2
-            MACARON SORTIDO|UNID|5.5
-            CANNOLI|UNID|7.2
             BISCOITO AMANTEIGADO|KG|58
             ALFAJOR|UNID|4.9
             CINNAMON ROLL|UNID|8.4""",
-    },
-    'MERCEARIA': {
-        'FARINACEOS': """FARINHA DE TRIGO TIPO 1|KG|4.7
+        'INSUMOS DE PANIFICACAO': """FARINHA DE TRIGO TIPO 1|KG|4.7
             FARINHA DE TRIGO PARA CONFEITARIA|KG|6.9
-            FARINHA DE AMENDOAS|KG|98
             FUBA MIMOSO|KG|5.2
             POLVILHO AZEDO|KG|11
-            AMIDO DE MILHO|KG|11
-            FERMENTO BIOLOGICO SECO|KG|46""",
-        'ACUCARES E ADOCANTES': """ACUCAR REFINADO|KG|4.9
-            ACUCAR CRISTAL|KG|4.4
-            ACUCAR DEMERARA|KG|9.8
-            ACUCAR MASCAVO|KG|12
-            ACUCAR DE CONFEITEIRO|KG|11
-            ACUCAR SACHE 5G|UNID|0.07
-            ADOCANTE SACHE|UNID|0.09
-            MEL SILVESTRE|KG|44""",
-        'CHOCOLATES E CACAU': """CHOCOLATE EM PO 50 CACAU|KG|64
-            CACAU EM PO ALCALINO|KG|92
-            CHOCOLATE MEIO AMARGO GOTAS|KG|72
-            CHOCOLATE BRANCO GOTAS|KG|68
-            NIBS DE CACAU|KG|110""",
+            FERMENTO BIOLOGICO SECO|KG|46
+            OVOS BRANCOS|UNID|0.78""",
+    },
+    'CHAS E INFUSOES': {
+        'CHAS EM FOLHAS': """CHA PRETO EM FOLHAS|KG|160
+            CHA VERDE EM FOLHAS|KG|175
+            CHA MATE TOSTADO|KG|42
+            INFUSAO DE FRUTAS VERMELHAS|KG|130
+            INFUSAO DE HIBISCO E CANELA|KG|118""",
+        'CHAS EM SACHE': """CHA DE CAMOMILA SACHE|UNID|0.45
+            CHA DE HORTELA SACHE|UNID|0.45
+            CHA DE ERVA DOCE SACHE|UNID|0.42
+            CHA PRETO SACHE|UNID|0.4""",
+        'PREPARADOS EM PO': """MATCHA EM PO|KG|420
+            CHAI LATTE EM PO|KG|88
+            GOLDEN LATTE CURCUMA EM PO|KG|96""",
+    },
+    'XAROPES E COMPLEMENTOS': {
         'XAROPES E CALDAS': """XAROPE DE BAUNILHA 700ML|UNID|48
             XAROPE DE CARAMELO 700ML|UNID|48
             XAROPE DE AVELA 700ML|UNID|52
             CALDA DE CHOCOLATE|KG|36
             CALDA DE CARAMELO SALGADO|KG|39
             DOCE DE LEITE|KG|24""",
-        'GRAOS E SEMENTES': """GRANOLA SEM ACUCAR|KG|38
-            AVEIA EM FLOCOS|KG|12
-            CASTANHA DE CAJU|KG|86
-            AMENDOAS LAMINADAS|KG|118
-            CHIA|KG|34""",
-        'GELEIAS E PASTAS': """GELEIA DE FRUTAS VERMELHAS|KG|38
-            PASTA DE AMENDOIM|KG|36
-            CREME DE AVELA|KG|62
-            PASTA DE PISTACHE|KG|240
-            AZEITE EXTRA VIRGEM|LITRO|48
-            MAIONESE|KG|17""",
-    },
-    'FRIOS E PROTEINAS': {
-        'FRIOS E EMBUTIDOS': """PRESUNTO COZIDO FATIADO|KG|42
-            PEITO DE PERU DEFUMADO FATIADO|KG|68
-            SALAME ITALIANO FATIADO|KG|96
-            MORTADELA FATIADA|KG|32
-            BACON EM CUBOS|KG|46
-            PRESUNTO CRU FATIADO|KG|168""",
-        'OVOS E AVES': """OVOS BRANCOS|UNID|0.78
-            OVOS CAIPIRA|UNID|1.1
-            PEITO DE FRANGO SEM OSSO|KG|20
-            FRANGO DESFIADO TEMPERADO|KG|36
-            SALMAO DEFUMADO FATIADO|KG|240""",
-    },
-    'HORTIFRUTI': {
-        'FLV-FRUTAS': """BANANA PRATA|KG|6.4
+        'ACUCARES E ADOCANTES': """ACUCAR REFINADO|KG|4.9
+            ACUCAR CRISTAL|KG|4.4
+            ACUCAR DEMERARA|KG|9.8
+            ACUCAR MASCAVO|KG|12
+            ACUCAR SACHE 5G|UNID|0.07
+            ADOCANTE SACHE|UNID|0.09
+            MEL SILVESTRE|KG|44""",
+        'CHOCOLATES E CACAU': """CHOCOLATE EM PO 50 CACAU|KG|64
+            CACAU EM PO ALCALINO|KG|92
+            CHOCOLATE MEIO AMARGO GOTAS|KG|72
+            CHOCOLATE BRANCO GOTAS|KG|68""",
+        'FRUTAS E POLPAS': """BANANA PRATA|KG|6.4
             MORANGO|KG|25
-            LARANJA PERA|KG|4.3
-            LIMAO TAHITI|KG|6
-            MAMAO FORMOSA|KG|6.9
-            ABACAXI PEROLA|UNID|7.6
             FRUTAS VERMELHAS MIX|KG|48
-            MANGA PALMER|KG|8.5
-            ABACATE|KG|9.6
-            MARACUJA AZEDO|KG|11""",
-        'FLV-VERDURAS': """ALFACE AMERICANA|UNID|4.3
-            RUCULA MACO|UNID|3.7
-            MIX DE FOLHAS|KG|38
-            MANJERICAO MACO|UNID|4.5
-            HORTELA MACO|UNID|4""",
-        'FLV-LEGUMES': """TOMATE ITALIANO|KG|7.6
-            TOMATE CEREJA|KG|16
-            CEBOLA ROXA|KG|6.5
-            CENOURA|KG|5
-            PEPINO JAPONES|KG|7.2""",
-    },
-    'CONGELADOS': {
-        'SALGADOS CONGELADOS': """MINI PAO DE QUEIJO CONGELADO|KG|29
-            COXINHA DE FRANGO CONGELADA|UNID|3.1
-            CROQUETE DE CARNE CONGELADO|UNID|3.3
-            WAFFLE CONGELADO|UNID|3.8""",
-        'SORVETES E ACAI': """SORVETE DE CREME|LITRO|22
-            GELATO DE PISTACHE|LITRO|58
-            ACAI POLPA CONGELADA|KG|26""",
-        'POLPAS': """POLPA DE MORANGO|KG|18
+            POLPA DE MORANGO|KG|18
             POLPA DE MARACUJA|KG|19
             POLPA DE MANGA|KG|17""",
+        'GRANOLAS E CASTANHAS': """GRANOLA SEM ACUCAR|KG|38
+            CASTANHA DE CAJU|KG|86
+            AMENDOAS LAMINADAS|KG|118
+            CREME DE AVELA|KG|62""",
     },
-    'BEBIDAS': {
+    'BEBIDAS PRONTAS': {
         'SUCOS': """SUCO DE LARANJA INTEGRAL|LITRO|11
             SUCO DE UVA INTEGRAL|LITRO|14
             SUCO VERDE PRENSADO 300ML|UNID|9.8
@@ -239,7 +190,7 @@ CATALOGO = {
             TONICA LATA 350ML|UNID|4""",
         'CHAS GELADOS E KOMBUCHA': """CHA GELADO DE PESSEGO LATA|UNID|4.5
             KOMBUCHA GARRAFA 355ML|UNID|9.6
-            ENERGETICO LATA 250ML|UNID|7.4""",
+            CAFE GELADO PRONTO LATA|UNID|7.9""",
     },
     'PRODUCAO CENTRAL': {
         'INSUMOS DE PRODUCAO': """ETIQUETA DE VALIDADE|UNID|0.09
@@ -248,11 +199,10 @@ CATALOGO = {
     'REFEICAO FUNCIONARIOS': {
         'REFEICOES': """MARMITA REFEICAO FUNCIONARIO|UNID|17""",
     },
-    'CPQ - PRODUCAO': {
+    'CPB - PRODUCAO': {
         'TRANSFERENCIAS': """CAIXA TERMICA DE TRANSPORTE|UNID|38""",
     },
-    # ---- grupos "nao produto" (excluidos das analises de compra de insumos, como no portal original) ----
-    'DESCARTAVEIS': {
+    'DESCARTAVEIS E EMBALAGENS': {
         'COPOS E TAMPAS': """COPO DE PAPEL 240ML|UNID|0.32
             COPO DE PAPEL 360ML|UNID|0.38
             COPO DE PAPEL 480ML|UNID|0.44
@@ -269,7 +219,7 @@ CATALOGO = {
             FILTRO DE PAPEL PARA COADOR|UNID|0.09
             PAPEL FILME PVC|UNID|39""",
     },
-    'CONSUMO': {
+    'LIMPEZA E MRO': {
         'LIMPEZA': """PASTILHA DE LIMPEZA PARA MAQUINA DE ESPRESSO|UNID|2.9
             DETERGENTE PARA LIMPEZA DE LEITEIRA|LITRO|38
             DESCALCIFICANTE PARA MAQUINA|LITRO|52
@@ -277,30 +227,24 @@ CATALOGO = {
             ALCOOL 70|LITRO|11
             PANO DE MICROFIBRA|UNID|4.9
             SACO DE LIXO 100L|UNID|0.86""",
-    },
-    'UTENSILIOS': {
-        'BARISTA E SALAO': """JARRA LEITEIRA INOX 600ML|UNID|96
+        'UTENSILIOS DE BARISTA': """JARRA LEITEIRA INOX 600ML|UNID|96
             TAMPER INOX|UNID|180
             XICARA DE PORCELANA PARA ESPRESSO|UNID|28
             XICARA DE PORCELANA PARA CAPPUCCINO|UNID|34
-            BALANCA DE PRECISAO PARA BARISTA|UNID|260
-            COADOR DE VIDRO|UNID|145""",
-    },
-    'MANUTENCAO': {
-        'REPAROS': """MANUTENCAO PREVENTIVA MAQUINA DE ESPRESSO|UNID|980
+            BALANCA DE PRECISAO PARA BARISTA|UNID|260""",
+        'MANUTENCAO E REPAROS': """MANUTENCAO PREVENTIVA MAQUINA DE ESPRESSO|UNID|980
             TROCA DE BORRACHAS DO GRUPO|UNID|420
             REFIL DE FILTRO DE AGUA|UNID|380
             REPARO DE MOEDOR|UNID|640
             MANUTENCAO DE VITRINE REFRIGERADA|UNID|1250
-            REPARO ELETRICO|UNID|690
             LAMPADA LED|UNID|19""",
     },
+    # ---- grupos "nao produto" (excluidos das analises de compra de insumos, como no portal original) ----
     'MAQUINAS E EQUIPAMENTOS': {
         'EQUIPAMENTOS': """MOEDOR DE CAFE PROFISSIONAL|UNID|9800
             MAQUINA DE ESPRESSO PECA DE REPOSICAO|UNID|2400
             LIQUIDIFICADOR PROFISSIONAL|UNID|1950
-            FORNO TURBO ELETRICO|UNID|6900
-            SANDUICHEIRA PROFISSIONAL|UNID|1450""",
+            FORNO TURBO ELETRICO|UNID|6900""",
     },
     'SERVICOS': {
         'SERVICOS GERAIS': """DEDETIZACAO|UNID|980
@@ -313,19 +257,27 @@ CATALOGO = {
 
 # Popularidade fixa dos itens de maior giro (os demais sorteiam uma lognormal com mediana 1)
 ITENS_DE_GIRO = {
-    'CAFE ESPECIAL BLEND ESPRESSO GRAOS': 9.0, 'CAFE TORRADO BLEND TRADICIONAL GRAOS': 4.0, 'CAFE VERDE ARABICA FINO': 6.0,
+    'CAFE ESPECIAL BLEND ESPRESSO GRAOS': 14.0, 'CAFE TORRADO BLEND TRADICIONAL GRAOS': 4.0, 'CAFE VERDE ARABICA FINO': 6.0,
     'CAFE VERDE ARABICA BICA CORRIDA': 4.0, 'LEITE INTEGRAL BARISTA': 9.0, 'LEITE INTEGRAL': 6.0,
     'LEITE SEM LACTOSE': 2.5, 'BEBIDA DE AVEIA BARISTA': 5.0, 'MANTEIGA SEM SAL': 4.0, 'CREME DE LEITE FRESCO': 3.0,
     'QUEIJO MUSSARELA FATIADO': 3.0, 'PAO DE QUEIJO CONGELADO': 7.0, 'CROISSANT DE MANTEIGA CONGELADO': 6.0,
     'PAO NA CHAPA FRANCES': 4.0, 'BOLO DE CENOURA COM CHOCOLATE': 4.0, 'COOKIE DE CHOCOLATE': 4.0, 'BROWNIE': 3.0,
     'FARINHA DE TRIGO TIPO 1': 5.0, 'ACUCAR REFINADO': 4.0, 'ACUCAR SACHE 5G': 4.0, 'CHOCOLATE EM PO 50 CACAU': 3.0,
-    'XAROPE DE CARAMELO 700ML': 2.5, 'COPO DE PAPEL 240ML': 6.0, 'COPO DE PAPEL 360ML': 6.0, 'TAMPA PARA COPO DE PAPEL': 7.0,
-    'OVOS BRANCOS': 4.0, 'BANANA PRATA': 3.0, 'MORANGO': 3.0, 'SUCO DE LARANJA INTEGRAL': 4.0,
-    'AGUA MINERAL SEM GAS 500ML': 4.0,
+    'XAROPE DE CARAMELO 700ML': 2.5, 'XAROPE DE BAUNILHA 700ML': 2.0, 'COPO DE PAPEL 240ML': 6.0,
+    'COPO DE PAPEL 360ML': 6.0, 'TAMPA PARA COPO DE PAPEL': 7.0, 'OVOS BRANCOS': 4.0, 'BANANA PRATA': 3.0,
+    'MORANGO': 3.0, 'SUCO DE LARANJA INTEGRAL': 4.0, 'AGUA MINERAL SEM GAS 500ML': 4.0, 'CHA DE CAMOMILA SACHE': 2.0,
+    'CHAI LATTE EM PO': 2.0, 'PASTILHA DE LIMPEZA PARA MAQUINA DE ESPRESSO': 2.5,
+    'CAFE COLD BREW CONCENTRADO': 0.8, 'CHEESECAKE DE FRUTAS VERMELHAS': 0.6, 'TORTA HOLANDESA': 0.6, 'TORTA DE LIMAO': 0.8,
 }
 
-GRUPOS_NAO_PRODUTO = {'DESCARTAVEIS', 'CONSUMO', 'UTENSILIOS', 'MANUTENCAO', 'MAQUINAS E EQUIPAMENTOS', 'SERVICOS'}
-GRUPO_GERENCIAL = {'BEBIDAS': 'BEBIDAS', 'CAFES': 'CAFES'}
+# volume por linha de nota maior que o padrao: o blend de espresso e o leite barista saem em todas as entregas
+VOLUME_DE_GIRO = {'CAFE ESPECIAL BLEND ESPRESSO GRAOS': 2.4, 'LEITE INTEGRAL BARISTA': 1.2}
+
+GRUPOS_NAO_PRODUTO = {'MAQUINAS E EQUIPAMENTOS', 'SERVICOS'}
+# categorias de operacao: entram nas analises de compra, mas nao no CMC nem na inflacao de insumos
+GRUPOS_OPERACAO = {'DESCARTAVEIS E EMBALAGENS', 'LIMPEZA E MRO'}
+GRUPOS_FORA_DO_CMC = GRUPOS_NAO_PRODUTO | GRUPOS_OPERACAO
+GRUPO_GERENCIAL = {'BEBIDAS PRONTAS': 'BEBIDAS', 'CAFE EM GRAO': 'CAFES'}
 # Itens produzidos pela central e faturados para as lojas (fornecedor intercompany, excluido das analises)
 ITENS_CENTRAL = """PAO DE QUEIJO DA CASA CONGELADO|KG|21
     BOLO DA CASA INTEIRO|UNID|28
@@ -348,13 +300,13 @@ def familia_do_item(nome, subgrupo, grupo, um):
         return 'cafe'
     if subgrupo in ('LEITES', 'QUEIJOS', 'CREMES E MANTEIGAS'):
         return 'leite_derivados'
-    if subgrupo == 'FARINACEOS' and nome.startswith('FARINHA DE TRIGO'):
+    if subgrupo == 'INSUMOS DE PANIFICACAO' and nome.startswith('FARINHA DE TRIGO'):
         return 'trigo'
     if nome.startswith('ACUCAR') and um == 'KG':
         return 'acucar'
     if subgrupo == 'CHOCOLATES E CACAU':
         return 'cacau'
-    if subgrupo == 'FLV-FRUTAS':
+    if subgrupo == 'FRUTAS E POLPAS':
         return 'frutas'
     return None
 
@@ -364,36 +316,35 @@ def familia_do_item(nome, subgrupo, grupo, um):
 # =====================================================================================================================
 ESPECIALIDADES = {
     # especialidade: (subgrupos atendidos, quantidade de fornecedores, prefixos de razao social)
-    'torrefacao': (['CAFES ESPECIAIS', 'CAFES TRADICIONAIS'], 8, ['TORREFACAO', 'CAFES', 'TORREFADORA']),
-    'cafe_verde': (['CAFE VERDE'], 4, ['COOPERATIVA DE CAFEICULTORES', 'FAZENDA', 'EXPORTADORA DE CAFE']),
-    'chas': (['CHAS E INFUSOES'], 3, ['CHAS', 'IMPORTADORA DE CHAS']),
-    'laticinios': (['LEITES', 'QUEIJOS', 'CREMES E MANTEIGAS'], 9, ['LATICINIOS', 'QUEIJARIA', 'DISTRIBUIDORA DE FRIOS']),
+    'torrefacao': (['CAFES ESPECIAIS', 'CAFES TRADICIONAIS'], 7, ['TORREFACAO', 'CAFES', 'TORREFADORA']),
+    'cafe_verde': (['CAFE VERDE'], 3, ['COOPERATIVA DE CAFEICULTORES', 'FAZENDA', 'EXPORTADORA DE CAFE']),
+    'chas': (['CHAS EM FOLHAS', 'CHAS EM SACHE', 'PREPARADOS EM PO'], 4, ['CHAS', 'ERVAS', 'IMPORTADORA DE CHAS']),
+    'laticinios': (['LEITES', 'QUEIJOS', 'CREMES E MANTEIGAS'], 7, ['LATICINIOS', 'QUEIJARIA', 'DISTRIBUIDORA DE LATICINIOS']),
     'vegetais': (['BEBIDAS VEGETAIS'], 3, ['ALIMENTOS VEGETAIS', 'NATURAIS']),
-    'padaria': (['PAES', 'SALGADOS ASSADOS'], 7, ['PANIFICADORA', 'PADARIA', 'FORNO']),
-    'confeitaria': (['BOLOS E TORTAS', 'DOCES E BISCOITOS'], 7, ['CONFEITARIA', 'DOCERIA', 'PATISSERIE']),
-    'mercearia': (['FARINACEOS', 'ACUCARES E ADOCANTES', 'CHOCOLATES E CACAU', 'XAROPES E CALDAS', 'GRAOS E SEMENTES',
-                   'GELEIAS E PASTAS'], 14, ['ATACADISTA', 'DISTRIBUIDORA', 'COMERCIAL', 'EMPORIO']),
-    'frios': (['FRIOS E EMBUTIDOS', 'OVOS E AVES'], 5, ['FRIOS', 'GRANJA', 'DISTRIBUIDORA DE FRIOS']),
-    'flv': (['FLV-FRUTAS', 'FLV-VERDURAS', 'FLV-LEGUMES'], 7, ['HORTIFRUTI', 'FRUTAS', 'DISTRIBUIDORA DE HORTALICAS']),
-    'congelados': (['SALGADOS CONGELADOS', 'SORVETES E ACAI', 'POLPAS'], 5, ['CONGELADOS', 'SORVETES', 'POLPAS']),
-    'bebidas': (['SUCOS', 'AGUAS', 'REFRIGERANTES', 'CHAS GELADOS E KOMBUCHA'], 8, ['DISTRIBUIDORA DE BEBIDAS', 'BEBIDAS']),
+    'padaria': (['PAES', 'SALGADOS E LANCHES'], 6, ['PANIFICADORA', 'PADARIA', 'FORNO']),
+    'confeitaria': (['BOLOS E TORTAS', 'DOCES E BISCOITOS'], 6, ['CONFEITARIA', 'DOCERIA', 'PATISSERIE']),
+    'insumos_pan': (['INSUMOS DE PANIFICACAO'], 4, ['MOINHO', 'ATACADISTA', 'GRANJA']),
+    'complementos': (['XAROPES E CALDAS', 'ACUCARES E ADOCANTES', 'CHOCOLATES E CACAU', 'GRANOLAS E CASTANHAS'], 9,
+                     ['DISTRIBUIDORA', 'COMERCIAL', 'EMPORIO', 'SABORES']),
+    'frutas': (['FRUTAS E POLPAS'], 4, ['HORTIFRUTI', 'FRUTAS', 'POLPAS']),
+    'bebidas': (['SUCOS', 'AGUAS', 'REFRIGERANTES', 'CHAS GELADOS E KOMBUCHA'], 6, ['DISTRIBUIDORA DE BEBIDAS', 'BEBIDAS']),
     'producao': (['INSUMOS DE PRODUCAO', 'REFEICOES', 'TRANSFERENCIAS'], 3, ['SUPRIMENTOS', 'COZINHA INDUSTRIAL']),
-    'descartaveis': (['COPOS E TAMPAS', 'EMBALAGENS'], 9, ['EMBALAGENS', 'DESCARTAVEIS']),
-    'limpeza': (['LIMPEZA'], 5, ['PRODUTOS DE LIMPEZA', 'HIGIENE']),
-    'utensilios': (['BARISTA E SALAO'], 5, ['UTILIDADES', 'ACESSORIOS PARA BARISTA']),
-    'manutencao': (['REPAROS'], 12, ['MANUTENCAO', 'ASSISTENCIA TECNICA', 'REFRIGERACAO', 'INSTALACOES']),
-    'equipamentos': (['EQUIPAMENTOS'], 6, ['MAQUINAS', 'EQUIPAMENTOS']),
-    'servicos': (['SERVICOS GERAIS'], 12, ['SERVICOS', 'LAVANDERIA', 'CONTROLE DE PRAGAS', 'AMBIENTAL']),
+    'descartaveis': (['COPOS E TAMPAS', 'EMBALAGENS'], 8, ['EMBALAGENS', 'DESCARTAVEIS']),
+    'limpeza': (['LIMPEZA'], 4, ['PRODUTOS DE LIMPEZA', 'HIGIENE']),
+    'utensilios': (['UTENSILIOS DE BARISTA'], 4, ['UTILIDADES', 'ACESSORIOS PARA BARISTA']),
+    'manutencao': (['MANUTENCAO E REPAROS'], 8, ['MANUTENCAO', 'ASSISTENCIA TECNICA', 'REFRIGERACAO', 'INSTALACOES']),
+    'equipamentos': (['EQUIPAMENTOS'], 4, ['MAQUINAS', 'EQUIPAMENTOS']),
+    'servicos': (['SERVICOS GERAIS'], 8, ['SERVICOS', 'LAVANDERIA', 'CONTROLE DE PRAGAS', 'AMBIENTAL']),
 }
 
 # Fornecedores "ancora" com variacoes de grafia na base bruta — exercitam a padronizacao de nomes de
-# shared_py/etl_common.py (_MAPA_EXATO e a regra por substring). Os nomes sao inventados.
+# shared_py/etl_common.py (_MAPA_EXATO e a regra por substring). Os nomes sao palavras inventadas.
 ANCORAS = {
-    'torrefacao': ('TORREFACAO BARILO S/A', ['TORREFACAO BARILO S A', 'TORREFACAO BARILO SA - FILIAL 2']),
-    'mercearia': ('DISTRIBUIDORA VETAMON LTDA', ['DISTRIB. VETAMON LTDA', 'DISTRIBUIDORA VETAMON LTDA.']),
-    'laticinios': ('LATICINIOS QUIRANA LTDA', ['LATICINIOS QUIRANA LTDA - MATRIZ']),
-    'bebidas': ('BEBIDAS LUPULAR S/A', ['LUPULAR BEBIDAS DO SUDESTE LTDA', 'BEBIDAS LUPULAR S.A. FILIAL RJ']),
-    'flv': ('HORTIFRUTI SARVEDO LTDA', ['Hortifruti Sarvedo Ltda']),
+    'torrefacao': ('TORREFACAO TAVERLIN S/A', ['TORREFACAO TAVERLIN S A', 'TORREFACAO TAVERLIN SA - FILIAL 2']),
+    'complementos': ('DISTRIBUIDORA CORVANE LTDA', ['DISTRIB. CORVANE LTDA', 'DISTRIBUIDORA CORVANE LTDA.']),
+    'laticinios': ('LATICINIOS MARVELO LTDA', ['LATICINIOS MARVELO LTDA - MATRIZ']),
+    'bebidas': ('BEBIDAS FONTAREL S/A', ['FONTAREL BEBIDAS DO SUDESTE LTDA', 'BEBIDAS FONTAREL S.A. FILIAL RJ']),
+    'frutas': ('HORTIFRUTI SAVINEL LTDA', ['Hortifruti Savinel Ltda']),
 }
 
 SILABAS_1 = ['BA', 'VE', 'QUI', 'SAR', 'TA', 'LU', 'MO', 'DE', 'RI', 'CA', 'NO', 'FE', 'GU', 'PA', 'SO', 'TE', 'VI', 'ZA', 'BRI', 'COR']
@@ -438,9 +389,10 @@ def montar_itens():
             it['popularidade'] = ITENS_DE_GIRO[it['nome']]
         # quantidade tipica por linha de nota: itens caros saem em quantidades menores
         it['q0'] = float(np.clip(380 / it['preco'], 1, 90))
-        if it['grupo'] == 'DESCARTAVEIS':            # copos, tampas e sacos saem aos milhares
+        it['q0'] *= VOLUME_DE_GIRO.get(it['nome'], 1.0)
+        if it['grupo'] == 'DESCARTAVEIS E EMBALAGENS':   # copos, tampas e sacos saem aos milhares
             it['q0'] = float(np.clip(700 / it['preco'], 1, 1800))
-        if it['grupo'] in GRUPOS_NAO_PRODUTO and it['preco'] > 150:
+        if it['grupo'] in GRUPOS_FORA_DO_CMC and it['preco'] > 150:
             it['q0'] = 1.0
         # tendencia mensal de preco: alta, queda ou estavel
         sorteio = rng.random()
@@ -452,7 +404,7 @@ def montar_itens():
             it['tendencia'] = float(rng.uniform(-0.004, 0.006))
         # segunda unidade de medida (caixa/fardo) em parte dos itens
         it['alt'] = None
-        if it['grupo'] not in GRUPOS_NAO_PRODUTO and rng.random() < 0.17:
+        if it['grupo'] not in GRUPOS_FORA_DO_CMC and rng.random() < 0.17:
             fator = {'KG': [5, 10, 12, 20], 'UNID': [6, 12, 24], 'LITRO': [6, 12]}[it['um']]
             it['alt'] = ('CX', int(rng.choice(fator)), float(rng.uniform(0.04, 0.2)))
     # itens de bebida vendidos "em caixa" com frequencia viram candidatos a registros suspeitos (preco de caixa em UNID)
@@ -478,8 +430,8 @@ def montar_fornecedores(itens):
                                  'peso': float(pesos[i] * (2.6 if i == 0 and esp in ANCORAS else 1.0)),
                                  'cnpj_raiz': raiz})
     # cauda longa: fornecedores pequenos e esporadicos (aparecem poucas vezes no periodo)
-    for _ in range(26):
-        esp = rng.choice(['mercearia', 'flv', 'descartaveis', 'manutencao', 'servicos', 'padaria', 'bebidas'])
+    for _ in range(20):
+        esp = rng.choice(['complementos', 'frutas', 'descartaveis', 'manutencao', 'servicos', 'padaria', 'bebidas'])
         subs, _, prefixos = ESPECIALIDADES[esp]
         raiz += int(rng.integers(1500, 90000))
         fornecedores.append({'nome': f'{rng.choice(prefixos)} {palavra_inventada(usadas)} {rng.choice(SUFIXOS)}',
@@ -491,7 +443,7 @@ def montar_fornecedores(itens):
         por_sub.setdefault(it['subgrupo'], []).append(it)
     for f in fornecedores:
         cand = [it for s in f['subs'] for it in por_sub.get(s, [])]
-        if f['esp'] in ('mercearia',):
+        if f['esp'] in ('complementos',):
             k = max(8, int(len(cand) * rng.uniform(0.35, 0.8)))
             cand = list(rng.choice(cand, size=min(k, len(cand)), replace=False))
         f['itens'] = cand
@@ -519,20 +471,23 @@ def montar_fornecedores(itens):
 
 # Mix de compra por formato de loja (peso de cada especialidade nas notas da loja)
 MIX = {
-    'CAFETERIA': {'torrefacao': 16, 'cafe_verde': 0, 'chas': 2.5, 'laticinios': 16, 'vegetais': 3, 'padaria': 13,
-                  'confeitaria': 12, 'mercearia': 11, 'frios': 3, 'flv': 4, 'congelados': 3, 'bebidas': 5,
-                  'producao': 0.4, 'descartaveis': 7, 'limpeza': 2.5, 'utensilios': 1, 'manutencao': 1.8,
-                  'equipamentos': 0.4, 'servicos': 1.2},
+    'RUA': {'torrefacao': 16, 'cafe_verde': 0, 'chas': 3, 'laticinios': 16, 'vegetais': 3, 'padaria': 13,
+            'confeitaria': 9, 'insumos_pan': 2, 'complementos': 9, 'frutas': 4, 'bebidas': 5, 'producao': 0.4,
+            'descartaveis': 6, 'limpeza': 2.5, 'utensilios': 1, 'manutencao': 1.8, 'equipamentos': 0.4, 'servicos': 1.2},
+    'SHOPPING': {'torrefacao': 15, 'cafe_verde': 0, 'chas': 2.5, 'laticinios': 15, 'vegetais': 3, 'padaria': 12,
+                 'confeitaria': 8, 'insumos_pan': 1.5, 'complementos': 9, 'frutas': 3.5, 'bebidas': 9, 'producao': 0.4,
+                 'descartaveis': 9, 'limpeza': 2.5, 'utensilios': 0.8, 'manutencao': 1.6, 'equipamentos': 0.4,
+                 'servicos': 1.0},
     'QUIOSQUE': {'torrefacao': 19, 'cafe_verde': 0, 'chas': 2, 'laticinios': 15, 'vegetais': 3.5, 'padaria': 9,
-                 'confeitaria': 10, 'mercearia': 8, 'frios': 0.6, 'flv': 1, 'congelados': 2, 'bebidas': 8,
-                 'producao': 0.3, 'descartaveis': 13, 'limpeza': 2, 'utensilios': 0.6, 'manutencao': 1.6,
-                 'equipamentos': 0.3, 'servicos': 0.8},
-    'BISTRO': {'torrefacao': 11, 'cafe_verde': 0, 'chas': 2, 'laticinios': 15, 'vegetais': 2.5, 'padaria': 12,
-               'confeitaria': 9, 'mercearia': 12, 'frios': 9, 'flv': 10, 'congelados': 3, 'bebidas': 6,
-               'producao': 0.5, 'descartaveis': 4, 'limpeza': 2.5, 'utensilios': 1, 'manutencao': 1.6,
-               'equipamentos': 0.5, 'servicos': 1.4},
-    'PRODUCAO CENTRAL': {'torrefacao': 1, 'cafe_verde': 22, 'chas': 0.2, 'laticinios': 18, 'vegetais': 0, 'padaria': 1,
-                         'confeitaria': 1, 'mercearia': 30, 'frios': 6, 'flv': 6, 'congelados': 1, 'bebidas': 0.2,
+                 'confeitaria': 7, 'insumos_pan': 0.5, 'complementos': 7, 'frutas': 1, 'bebidas': 9, 'producao': 0.3,
+                 'descartaveis': 14, 'limpeza': 2, 'utensilios': 0.6, 'manutencao': 1.6, 'equipamentos': 0.3,
+                 'servicos': 0.8},
+    'CORPORATIVO': {'torrefacao': 20, 'cafe_verde': 0, 'chas': 3.5, 'laticinios': 17, 'vegetais': 4, 'padaria': 12,
+                    'confeitaria': 5.5, 'insumos_pan': 1, 'complementos': 7, 'frutas': 2.5, 'bebidas': 6, 'producao': 0.3,
+                    'descartaveis': 10, 'limpeza': 2, 'utensilios': 0.8, 'manutencao': 1.5, 'equipamentos': 0.3,
+                    'servicos': 1.0},
+    'PRODUCAO CENTRAL': {'torrefacao': 1, 'cafe_verde': 24, 'chas': 0.3, 'laticinios': 18, 'vegetais': 0, 'padaria': 1,
+                         'confeitaria': 1, 'insumos_pan': 18, 'complementos': 16, 'frutas': 5, 'bebidas': 0.2,
                          'producao': 3, 'descartaveis': 4, 'limpeza': 3, 'utensilios': 1, 'manutencao': 2,
                          'equipamentos': 1.2, 'servicos': 1.8},
 }
@@ -554,7 +509,7 @@ def caminho_precos(itens):
             mu = it['tendencia'] * (0.4 if fam_choque is not None else 1.0)
             if fam_choque is not None:
                 mu += fam_choque[t]
-            if it['subgrupo'].startswith('FLV') and it['familia'] is None:
+            if it['subgrupo'] == 'FRUTAS E POLPAS' and it['familia'] is None:
                 mu += 0.03 * math.sin(t * 0.9 + it['preco'])
             fator.append(fator[-1] * (1 + mu + rng.normal(0, 0.008)))
         it['fator_mes'] = fator
@@ -582,7 +537,8 @@ def gerar_notas(itens, fornecedores):
             if c['abertura'] and mes < c['abertura']:
                 continue
             ramp = 0.6 if c['abertura'] == mes else 1.0
-            n = rng.poisson(PEDIDOS_POR_MES * c['porte'] * SAZONALIDADE[mes[5:]] * ramp)
+            saz = SAZONALIDADE[mes[5:]] * SAZONALIDADE_FORMATO.get(c['vertical'], {}).get(mes[5:], 1.0)
+            n = rng.poisson(PEDIDOS_POR_MES * c['porte'] * saz * ramp)
             mix = MIX[c['vertical']]
             esps = [e for e in mix if mix[e] > 0]
             pesos = np.array([mix[e] for e in esps], dtype=float)
@@ -641,7 +597,7 @@ def gerar_notas(itens, fornecedores):
 
     linhas = []
     fim_base = datetime(2026, 8, 31)
-    usuarios = {c['fantasia']: f"usr.{c['codigo'].lower().replace('-', '.') if c['codigo'] else 'cpq'}" for c in casas}
+    usuarios = {c['fantasia']: f"usr.{c['codigo'].lower().replace('-', '.') if c['codigo'] else 'cpb'}" for c in casas}
     for p in pedidos:
         c, f = p['casa'], p['forn']
         lanc = min(p['emissao'] + timedelta(days=int(rng.choice([0, 0, 1, 1, 2, 3, 5]))), fim_base)
@@ -656,7 +612,7 @@ def gerar_notas(itens, fornecedores):
             um, desc_forn = it['um'], it['nome']
             if it['um'] == 'KG':
                 qtd = round(max(qtd, 0.3), 3)
-                desc_forn = f"{it['nome']} {rng.choice(['KG', 'PCT 500G', 'PCT 1KG', 'A GRANEL'] if it['grupo'] in ('CAFES', 'FRIOS E PROTEINAS') else ['KG', 'PCT 1KG', 'SC 5KG', 'A GRANEL'])}"
+                desc_forn = f"{it['nome']} {rng.choice(['KG', 'PCT 500G', 'PCT 1KG', 'A GRANEL'] if it['grupo'] == 'CAFE EM GRAO' else ['KG', 'PCT 1KG', 'SC 5KG', 'A GRANEL'])}"
             else:
                 qtd = max(1, int(round(qtd)))
             # segunda unidade (caixa): preco e quantidade da caixa
@@ -667,7 +623,7 @@ def gerar_notas(itens, fornecedores):
                 preco = preco * fator
                 desc_forn = f"{it['nome']} CX {fator}X1{'KG' if it['um'] == 'KG' else ('L' if it['um'] == 'LITRO' else 'UN')}"
             # registros suspeitos: caixa faturada como unidade (preco de caixa em UNID) ou erro de cadastro
-            elif it['um'] == 'UNID' and it['grupo'] in ('BEBIDAS',) and rng.random() < 0.04:
+            elif it['um'] == 'UNID' and it['grupo'] in ('BEBIDAS PRONTAS',) and rng.random() < 0.04:
                 fator = int(rng.choice([6, 12, 24]))
                 preco = preco * fator
                 qtd = max(1, int(round(qtd / fator)))
@@ -679,10 +635,10 @@ def gerar_notas(itens, fornecedores):
             else:
                 nome_item = it['nome']
             grupo = it['grupo']
-            if grupo == 'MERCEARIA' and rng.random() < 0.2:
-                grupo = 'MERCEARIA SECA'           # variante de cadastro, unificada pelo ETL
+            if grupo == 'XAROPES E COMPLEMENTOS' and rng.random() < 0.2:
+                grupo = 'XAROPES/COMPLEMENTOS'     # variante de cadastro, unificada pelo ETL
             if nome_item == 'CREME CHANTILLY':
-                grupo = 'CONGELADOS'               # cadastro errado, reclassificado para LATICINIOS pelo ETL
+                grupo = 'BEBIDAS PRONTAS'          # cadastro errado, reclassificado para LATICINIOS pelo ETL
             if rng.random() < 0.003:
                 qtd = 0                            # complemento de preco (sem quantidade)
             v_total = round(preco * qtd, 2) if qtd else round(preco * rng.uniform(1, 6), 2)
@@ -690,7 +646,7 @@ def gerar_notas(itens, fornecedores):
             contabil = round(v_total * (1 + rng.choice([0, 0, 0.01, 0.025])), 2)
             uf_forn = f['uf']
             cfop = ('1102' if uf_forn == ('SP' if c['regiao'] == 'SP' else 'RJ') else '2102')
-            if grupo in GRUPOS_NAO_PRODUTO:
+            if grupo in GRUPOS_NAO_PRODUTO or grupo == 'LIMPEZA E MRO':
                 cfop = cfop[0] + '556'
             linhas.append({
                 'CASAS': c['fantasia'],
@@ -708,10 +664,10 @@ def gerar_notas(itens, fornecedores):
                 'DESCRICAO ITEM FORNECEDOR': desc_forn,
                 'UM': um,
                 'GRUPO GERENCIAL': 'NAO PRODUTO' if grupo in GRUPOS_NAO_PRODUTO else GRUPO_GERENCIAL.get(grupo, 'ALIMENTOS'),
-                'GRANDE GRUPO': 'OPERACIONAL' if grupo in GRUPOS_NAO_PRODUTO else 'INSUMOS',
+                'GRANDE GRUPO': 'OPERACIONAL' if grupo in GRUPOS_FORA_DO_CMC else 'INSUMOS',
                 'GRUPO': grupo,
                 'SUBGRUPO': it['subgrupo'],
-                'SUBGRUPO RESUMIDO': it['subgrupo'].split()[0].replace('FLV-', ''),
+                'SUBGRUPO RESUMIDO': it['subgrupo'].split()[0],
                 'QDE. COMPRADA': qtd,
                 'V. UNITARIO NF': round(preco, 4),
                 'V. UNITARIO CORRIGIDO': round(contabil / qtd, 4) if qtd else None,
@@ -720,7 +676,7 @@ def gerar_notas(itens, fornecedores):
                 'V. CONTABIL NF': contabil,
                 'V. TOTAL (CMV)': round(contabil - imposto * 0.5, 2),
                 'CFOP': cfop,
-                'CFOP RESUMIDO': 'USO E CONSUMO' if grupo in GRUPOS_NAO_PRODUTO else 'COMPRA PARA COMERCIALIZACAO',
+                'CFOP RESUMIDO': 'USO E CONSUMO' if cfop.endswith('556') else 'COMPRA PARA COMERCIALIZACAO',
             })
     return pd.DataFrame(linhas), pedidos
 
@@ -744,13 +700,14 @@ def gerar_complemento(fornecedores):
 
 
 DEMANDA_POR_ESP = {'torrefacao': 'CAFES', 'cafe_verde': 'CAFES', 'chas': 'CAFES', 'laticinios': 'LATICINIOS',
-                   'vegetais': 'LATICINIOS', 'padaria': 'PADARIA E CONFEITARIA', 'confeitaria': 'PADARIA E CONFEITARIA',
-                   'mercearia': 'MERCEARIA', 'frios': 'FRIOS E HORTIFRUTI', 'flv': 'FRIOS E HORTIFRUTI',
-                   'congelados': 'CONGELADOS', 'bebidas': 'BEBIDAS', 'descartaveis': 'DESCARTAVEIS', 'limpeza': 'MATERIAIS'}
-COMPRADOR_POR_DEMANDA = {'CAFES': ['ANA PAULA', 'BRUNO COSTA'], 'LATICINIOS': ['CARLA MENDES'],
-                         'PADARIA E CONFEITARIA': ['ELISA RAMOS', 'DIEGO'], 'MERCEARIA': ['DIEGO', 'ELISA RAMOS'],
-                         'FRIOS E HORTIFRUTI': ['CARLA MENDES'], 'CONGELADOS': ['BRUNO COSTA'], 'BEBIDAS': ['GABRIEL'],
-                         'DESCARTAVEIS': ['GABRIEL'], 'MATERIAIS': ['COMPRAS APOIO'], 'CPQ': ['COMPRAS CPQ']}
+                   'vegetais': 'LATICINIOS', 'padaria': 'PANIFICACAO E CONFEITARIA',
+                   'confeitaria': 'PANIFICACAO E CONFEITARIA', 'insumos_pan': 'PANIFICACAO E CONFEITARIA',
+                   'complementos': 'COMPLEMENTOS', 'frutas': 'COMPLEMENTOS', 'bebidas': 'BEBIDAS',
+                   'descartaveis': 'DESCARTAVEIS', 'limpeza': 'MATERIAIS'}
+COMPRADOR_POR_DEMANDA = {'CAFES': ['MARIANA LOPES', 'RAFAEL SOUZA'], 'LATICINIOS': ['JULIANA PRADO'],
+                         'PANIFICACAO E CONFEITARIA': ['PATRICIA ALVES', 'TIAGO NUNES'],
+                         'COMPLEMENTOS': ['TIAGO NUNES', 'PATRICIA ALVES'], 'BEBIDAS': ['RAFAEL SOUZA'],
+                         'DESCARTAVEIS': ['JULIANA PRADO'], 'MATERIAIS': ['COMPRAS APOIO'], 'CPB': ['COMPRAS CPB']}
 SITUACOES_INCOMPLETAS = ['Entrega Parcial (Produtos Faltantes)', 'Entrega com Divergência de Quantidade',
                          'Entrega com Produto Avariado']
 MESES_ABREV = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez']
@@ -761,7 +718,7 @@ def gerar_otif(pedidos, notas):
     linhas = []
     for p in pedidos:
         f = p['forn']
-        demanda = 'CPQ' if p['casa'] is CENTRAL else DEMANDA_POR_ESP.get(f['esp'])
+        demanda = 'CPB' if p['casa'] is CENTRAL else DEMANDA_POR_ESP.get(f['esp'])
         if demanda is None or rng.random() > 0.55:
             continue
         melhora = 0.012 * p['mi']                      # o time melhora o OTIF ao longo do ano
@@ -798,7 +755,8 @@ def gerar_otif(pedidos, notas):
 def gerar_cmc_cmv(notas):
     n = notas.copy()
     n['MES'] = pd.to_datetime(n['DATA LANCAMENTO']).dt.strftime('%Y-%m')
-    n['CAT'] = np.select([n['GRUPO'] == 'CAFES', n['GRUPO'] == 'BEBIDAS', n['GRUPO'].isin(GRUPOS_NAO_PRODUTO)],
+    n['CAT'] = np.select([n['GRUPO'] == 'CAFE EM GRAO', n['GRUPO'] == 'BEBIDAS PRONTAS',
+                          n['GRUPO'].isin(GRUPOS_FORA_DO_CMC)],
                          ['cafes', 'bebidas', 'outros'], 'alimentos')
     inter = n['RAZAO FORNECEDOR'] == FORNECEDOR_INTERCOMPANY
     compras = n[~inter].groupby(['CASAS', 'MES', 'CAT'])['V. CONTABIL NF'].sum()
@@ -846,7 +804,7 @@ def gerar_cmc_cmv(notas):
 
 def inflacao_interna(notas):
     """Indice de preco pago (Laspeyres encadeado) sobre itens na unidade principal — a 'inflacao interna' dos KPIs."""
-    n = notas[(notas['QDE. COMPRADA'] > 0) & ~notas['GRUPO'].isin(GRUPOS_NAO_PRODUTO)
+    n = notas[(notas['QDE. COMPRADA'] > 0) & ~notas['GRUPO'].isin(GRUPOS_FORA_DO_CMC)
               & (notas['RAZAO FORNECEDOR'] != FORNECEDOR_INTERCOMPANY)].copy()
     n['MES'] = pd.to_datetime(n['DATA LANCAMENTO']).dt.strftime('%Y-%m')
     um_principal = n.groupby(['DESCRICAO ITEM', 'UM'])['V. CONTABIL NF'].sum().reset_index() \
@@ -913,7 +871,7 @@ def salvar_excel(df, caminho, aba):
         df.to_excel(xw, sheet_name=aba, index=False)
         props = xw.book.properties
         props.creator = props.lastModifiedBy = 'gerar_dados_sinteticos.py'
-        props.title = 'Dados sinteticos — Quintaluz Cafes (ficticio)'
+        props.title = 'Dados sinteticos — Bendito Cafe (ficticio)'
         props.created = props.modified = datetime(2026, 9, 1)
 
 

@@ -50,8 +50,7 @@ UF_TO_REGIAO = {
 
 # ---- Grupos a excluir de TODAS as analises (ajuste aqui se a lista mudar) ----
 EXCLUDE_GRUPOS_RAW = [
-    'MANUTENCAO', 'CONSUMO', 'UTENSILIOS',
-    'DESCARTAVEIS', 'CIGARROS', 'MAQUINAS E EQUIPAMENTOS', 'SERVICOS'
+    'MAQUINAS E EQUIPAMENTOS', 'SERVICOS'
 ]
 
 # ---- Configuracao da aba "Itens por Fornecedor" ----

@@ -42,8 +42,7 @@ from etl_common import raw_to_consolidada  # noqa: E402
 # Mesma lista usada nos modulos de Fornecedores e Indicadores,
 # para que o "Gasto" desta pagina bata com o total desses modulos.
 EXCLUDE_GRUPOS_RAW = [
-    'MANUTENCAO', 'CONSUMO', 'UTENSILIOS',
-    'DESCARTAVEIS', 'CIGARROS', 'MAQUINAS E EQUIPAMENTOS', 'SERVICOS'
+    'MAQUINAS E EQUIPAMENTOS', 'SERVICOS'
 ]
 
 FORN_COL = 'RAZAO FORNECEDOR'

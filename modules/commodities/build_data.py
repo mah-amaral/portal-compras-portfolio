@@ -1,6 +1,6 @@
 """
 Gera o data.js da pagina "Commodities e Insights" (aba Painel de Commodities), a partir de duas fontes SINTETICAS:
-  1. Planilha BRUTA de notas fiscais do Grupo Quintaluz (empresa ficticia, a mesma dos demais modulos): gasto mensal
+  1. Planilha BRUTA de notas fiscais do Bendito Café (empresa ficticia, a mesma dos demais modulos): gasto mensal
      e PRECO PAGO por familia de commodity. O preco usa a mesma regra de Analise de Itens (unidade de referencia por
      item, sem registros suspeitos — shared em modules/analise-itens/unidade_referencia.py -> base_de_preco()).
   2. raw-data/indices-mercado.json: series sinteticas de IPCA (por item/grupo de referencia de cada familia, IPCA geral
@@ -32,8 +32,7 @@ import unidade_referencia as ur  # noqa: E402
 
 # Mesma lista dos demais modulos que leem a base bruta: o "gasto" daqui bate com o de Overview/Indicadores/Categorias
 EXCLUDE_GRUPOS_RAW = [
-    'MANUTENCAO', 'CONSUMO', 'UTENSILIOS',
-    'DESCARTAVEIS', 'CIGARROS', 'MAQUINAS E EQUIPAMENTOS', 'SERVICOS'
+    'MAQUINAS E EQUIPAMENTOS', 'SERVICOS'
 ]
 TOP_N_ITENS = 12
 COBERTURA_MIN = 0.5
@@ -45,18 +44,18 @@ MONTH_LABELS_PT = {'01': 'Jan', '02': 'Fev', '03': 'Mar', '04': 'Abr', '05': 'Ma
 # id, nome, descricao da regra, funcao (df, um_ref) -> mascara das linhas da familia, id da categoria no IPCA (SIDRA 315)
 FAMILIAS = [
     ('cafe', 'Café', 'Subgrupos CAFES ESPECIAIS, CAFES TRADICIONAIS e CAFE VERDE comprados em KG (grão torrado, moído e '
-     'café verde da torra própria; cápsulas, sachês e cold brew ficam de fora)',
+     'café verde da torra própria; sachês e cold brew ficam de fora)',
      lambda d, ref: d['SUBGRUPO'].isin(['CAFES ESPECIAIS', 'CAFES TRADICIONAIS', 'CAFE VERDE']) & (d['DESCRICAO_ITEM'].map(ref) == 'KG'), 7392),
     ('leite_derivados', 'Leite e derivados', 'Grupo LATICINIOS, subgrupos LEITES, QUEIJOS e CREMES E MANTEIGAS (sem as bebidas vegetais)',
      lambda d, ref: (d['GRUPO'] == 'LATICINIOS') & d['SUBGRUPO'].isin(['LEITES', 'QUEIJOS', 'CREMES E MANTEIGAS']), 7356),
-    ('trigo', 'Trigo (farinhas)', 'Subgrupo FARINACEOS, só as farinhas de trigo (sem fubá, polvilho, amido e farinha de amêndoas)',
-     lambda d, ref: (d['SUBGRUPO'] == 'FARINACEOS') & d['DESCRICAO_ITEM'].str.startswith('FARINHA DE TRIGO'), 7184),
+    ('trigo', 'Trigo (farinhas)', 'Subgrupo INSUMOS DE PANIFICACAO, só as farinhas de trigo (sem fubá, polvilho, fermento e ovos)',
+     lambda d, ref: (d['SUBGRUPO'] == 'INSUMOS DE PANIFICACAO') & d['DESCRICAO_ITEM'].str.startswith('FARINHA DE TRIGO'), 7184),
     ('acucar', 'Açúcar', 'Itens que começam com "ACUCAR" comprados em KG (refinado, cristal, demerara, mascavo, confeiteiro; sem sachê)',
      lambda d, ref: d['DESCRICAO_ITEM'].str.startswith('ACUCAR') & (d['DESCRICAO_ITEM'].map(ref) == 'KG'), 7220),
-    ('cacau', 'Cacau e chocolate', 'Subgrupo CHOCOLATES E CACAU (chocolate em pó, cacau, gotas e nibs)',
+    ('cacau', 'Cacau e chocolate', 'Subgrupo CHOCOLATES E CACAU (chocolate em pó, cacau e gotas)',
      lambda d, ref: d['SUBGRUPO'] == 'CHOCOLATES E CACAU', 7243),
-    ('frutas', 'Frutas', 'Subgrupo FLV-FRUTAS (frutas in natura usadas em sucos, bowls e confeitaria)',
-     lambda d, ref: d['SUBGRUPO'] == 'FLV-FRUTAS', 7214),
+    ('frutas', 'Frutas', 'Subgrupo FRUTAS E POLPAS (frutas in natura e polpas usadas em smoothies, bowls e confeitaria)',
+     lambda d, ref: d['SUBGRUPO'] == 'FRUTAS E POLPAS', 7214),
 ]
 IPCA_GERAL, IPCA_ALIMENTACAO = 7169, 7170
 
@@ -205,7 +204,7 @@ def main():
         'ipca_alimentacao': {'nome': 'IPCA — Alimentação e bebidas', 'var_mensal': ipca[IPCA_ALIMENTACAO]['var_mensal']},
         'ptax': ptax,
         'fontes': [
-            {'nome': 'Notas fiscais de compras (sintéticas) do Grupo Quintaluz', 'uso': 'Gasto e preço pago por commodity (unidade de referência por item, sem registros suspeitos)', 'atualizacao': 'a cada reconstrução dos módulos'},
+            {'nome': 'Notas fiscais de compras (sintéticas) do Bendito Café', 'uso': 'Gasto e preço pago por commodity (unidade de referência por item, sem registros suspeitos)', 'atualizacao': 'a cada reconstrução dos módulos'},
             {'nome': 'IPCA sintético (no formato da tabela SIDRA 7060)', 'uso': 'Variação mensal de preços ao consumidor por item/grupo — série simulada', 'atualizacao': 'a cada execução do gerador de dados'},
             {'nome': 'Dólar sintético (no formato da série SGS 10813)', 'uso': 'Dólar comercial (venda), média mensal — série simulada', 'atualizacao': 'a cada execução do gerador de dados'},
         ],

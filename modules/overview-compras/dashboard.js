@@ -216,7 +216,7 @@ renderCmvHistorico();
 } catch(err) {
   console.error('Erro ao montar o dashboard:', err);
   document.body.insertAdjacentHTML('afterbegin',
-    '<div style="background:#C0442C;color:#fff;padding:14px 24px;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;font-size:13px;">' +
+    '<div style="background:var(--red);color:var(--on-accent);padding:14px 24px;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;font-size:13px;">' +
     '<strong>Erro ao carregar o dashboard:</strong> ' + (err && err.message ? err.message : err) +
     '. Tente recarregar a página; se persistir, verifique se o arquivo foi aberto/baixado corretamente.' +
     '</div>');

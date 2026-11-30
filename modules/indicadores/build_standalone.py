@@ -7,7 +7,7 @@ compartilhado sozinho, fora do contexto do Portal).
 Uso:
     python build_standalone.py
 
-Gera: dist/indicadores_estrategicos_quintaluz.html
+Gera: dist/indicadores_estrategicos_bendito_cafe.html
 """
 import os
 import re
@@ -46,7 +46,7 @@ def main():
     html = html.replace('<script src="dashboard.js"></script>', '<script>\n' + dashboard_js + '\n</script>')
 
     os.makedirs(OUT_DIR, exist_ok=True)
-    out_path = os.path.join(OUT_DIR, 'indicadores_estrategicos_quintaluz.html')
+    out_path = os.path.join(OUT_DIR, 'indicadores_estrategicos_bendito_cafe.html')
     with open(out_path, 'w', encoding='utf-8') as f:
         f.write(html)
 

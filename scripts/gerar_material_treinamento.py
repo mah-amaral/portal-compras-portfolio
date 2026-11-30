@@ -1,5 +1,5 @@
 """
-Gera o material ilustrativo da pagina Gestao do Conhecimento (Guia de Strategic Sourcing do Grupo Quintaluz, ficticio):
+Gera o material ilustrativo da pagina Gestao do Conhecimento (Guia de Strategic Sourcing do Bendito Café, ficticio):
 
     modules/gestao-conhecimento/assets/slides/*.png   uma imagem por topico (usadas nos carrosseis da pagina)
     modules/gestao-conhecimento/assets/guia-strategic-sourcing.pdf   capa + os mesmos slides, para download
@@ -20,9 +20,10 @@ RAIZ = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 DESTINO = os.path.join(RAIZ, 'modules', 'gestao-conhecimento', 'assets')
 W, H = 1280, 720
 
-INK, PAPER, LINE, MUTED = '#121A2B', '#F6F7FA', '#E1E5EE', '#5A6274'
-BRAND, DEEP, LIGHT, TINT = '#2453A6', '#15306A', '#6E9BF0', '#E8EEFA'
-AMBER, GREEN, RED, TEAL = '#D9962A', '#2F8F5B', '#C0442C', '#0E6E6E'
+# mesma paleta de shared/portal-tokens.css (modo claro)
+INK, PAPER, LINE, MUTED = '#2E1D14', '#F4ECE1', '#E3D5C3', '#6B5546'
+BRAND, DEEP, LIGHT, TINT = '#5C3A21', '#3E2716', '#D3A06A', '#F0E3D3'
+AMBER, GREEN, RED, TEAL = '#B2783A', '#3F6B35', '#A23B2C', '#3F4A2F'
 
 
 def _caminho_fonte():
@@ -50,7 +51,7 @@ def novo_slide(titulo, subtitulo, numero):
     d.text((64, 46), titulo, font=fonte(38), fill=INK)
     d.text((64, 98), subtitulo, font=fonte(22), fill=MUTED)
     d.line([64, 140, W - 64, 140], fill=LINE, width=2)
-    d.text((64, H - 44), 'Guia de Strategic Sourcing · Quintaluz Cafés (empresa fictícia) · exemplos ilustrativos',
+    d.text((64, H - 44), 'Guia de Strategic Sourcing · Bendito Café (empresa fictícia) · exemplos ilustrativos',
            font=fonte(16), fill=MUTED)
     d.text((W - 100, H - 44), f'{numero:02d}', font=fonte(16), fill=MUTED)
     return img, d
@@ -194,8 +195,8 @@ def s_funil(n):
         larg = 1000 - i * 170
         x = (W - larg) / 2
         y = 175 + i * 82
-        d.rounded_rectangle((x, y, x + larg, y + 76), radius=12, fill=[BRAND, '#3563B5', '#4C7BC9', LIGHT, DEEP][i])
-        caixa(d, (x, y, x + larg, y + 76), f'{t}: {v}', fundo=None or [BRAND, '#3563B5', '#4C7BC9', LIGHT, DEEP][i], cor='white')
+        d.rounded_rectangle((x, y, x + larg, y + 76), radius=12, fill=[BRAND, '#7A5235', '#9A6E4C', '#B07A45', DEEP][i])
+        caixa(d, (x, y, x + larg, y + 76), f'{t}: {v}', fundo=None or [BRAND, '#7A5235', '#9A6E4C', '#B07A45', DEEP][i], cor='white')
     return img
 
 
@@ -256,17 +257,19 @@ SLIDES = [
 def capa():
     img = Image.new('RGB', (W, H), INK)
     d = ImageDraw.Draw(img)
-    # logo: xicara com o sol nascendo (mesmas formas de assets/quintaluz-logo.svg, escala 5x)
-    k, ox, oy = 5, 80, 215
+    # logo: grao de cafe com folha (mesmas formas de assets/bendito-cafe-icone.svg, via scripts/gerar_logo.py)
+    import importlib.util
+    spec = importlib.util.spec_from_file_location('gerar_logo_formas', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'gerar_logo.py'))
+    logo = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(logo)
+    k, ox, oy = 3.4, 70, 200
     P = lambda x, y: (ox + x * k, oy + y * k)  # noqa: E731
-    d.pieslice((*P(9, 9.5), *P(20, 20.5)), 180, 360, fill=LIGHT)
-    arco = [P(14.5 + 8 * math.cos(math.radians(a)), 16.5 + 8 * math.sin(math.radians(a))) for a in range(0, 181, 5)]
-    d.line([P(6.5, 15), P(22.5, 15), P(22.5, 16.5)] + arco + [P(6.5, 15)], fill='white', width=11, joint='curve')
-    alca = [P(24 + 2.75 * math.cos(math.radians(a)), 19.25 + 2.75 * math.sin(math.radians(a))) for a in range(-90, 91, 10)]
-    d.line([P(22.5, 16.5), P(24, 16.5)] + alca + [P(22, 22)], fill='white', width=11, joint='curve')
-    d.line([P(4.5, 27.3), P(26.5, 27.3)], fill=LIGHT, width=11)
+    d.ellipse((*P(2, 2), *P(62, 62)), fill='#3B271B')
+    d.polygon([P(x, y) for x, y in logo.contorno_grao()], fill='#B07A45')
+    d.line([P(x, y) for x, y in logo.sulco()], fill=INK, width=10, joint='curve')
+    d.polygon([P(x, y) for x, y in logo.folha()], fill='#7E9460')
     d.text((300, 230), 'Guia de Strategic Sourcing', font=fonte(54), fill='white')
-    d.text((300, 310), 'Quintaluz Cafés · Compras & Suprimentos', font=fonte(26), fill='#AEB6C6')
+    d.text((300, 310), 'Bendito Café · Compras & Suprimentos', font=fonte(26), fill='#CDBBA6')
     d.text((300, 380), 'Material de demonstração — empresa e exemplos fictícios', font=fonte(22), fill=LIGHT)
     return img
 
@@ -281,7 +284,7 @@ def main():
         paginas.append(img)
     pdf = os.path.join(DESTINO, 'guia-strategic-sourcing.pdf')
     paginas[0].save(pdf, save_all=True, append_images=paginas[1:], resolution=96,
-                    title='Guia de Strategic Sourcing — Quintaluz Cafes (ficticio)', author='Portal de Compras (demonstração)')
+                    title='Guia de Strategic Sourcing — Bendito Cafe (ficticio)', author='Portal de Compras (demonstração)')
     print(f'{len(SLIDES)} slides e o PDF gerados em {DESTINO}')
 
 

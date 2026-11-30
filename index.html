@@ -4,39 +4,26 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Portal de Compras — Business Intelligence</title>
-<meta name="description" content="Portal de BI de Compras da Quintaluz Cafés — projeto de portfólio com dados 100% sintéticos.">
+<meta name="description" content="Portal de BI de Compras do Bendito Café — projeto de portfólio com dados 100% sintéticos.">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="assets/favicon.png" type="image/png" sizes="64x64">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="shared/portal-tokens.css">
+<script src="shared/portal-tema.js"></script>
 <script>document.documentElement.classList.add('menu-js','menu-init');</script>
 <style>
   :root{
-    --brand: #2453A6;
-    --brand-deep: #15306A;
-    --brand-light: #6E9BF0;
-    --brand-tint: #E8EEFA;
-    --ink: #121A2B;
-    --paper: #F6F7FA;
-    --surface: #FFFFFF;
-    --line: #E1E5EE;
-    --line-strong: #D3D9E3;
-    --muted: #6B7385;
-    --muted-strong: #5A6274;
-    --active-green: #1F7A52;
-    --active-green-bg: #E7F3EC;
-    --ai: #6D5BD0;
-    --ai-bg: #EDE9FB;
-    --on-ink: #EEF1F7;
-    --on-ink-dim: #AEB6C6;
-    --ink-line: #24314A;
-    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
-    --ease: cubic-bezier(.2,.7,.2,1);
-  }
+  --ai:var(--serie-7);
+  --ai-bg:var(--slate-soft);
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
   *{box-sizing:border-box;}
   html,body{margin:0;padding:0;}
   body{
     background:var(--paper);
-    color:var(--ink);
+    color:var(--text);
     font-family:var(--sans);
     -webkit-font-smoothing:antialiased;
     text-rendering:optimizeLegibility;
@@ -68,8 +55,9 @@
     background:var(--ink);
     color:var(--on-ink);
   }
+  .identity-top{display:flex;align-items:center;justify-content:space-between;gap:12px;}
   .identity-top img{
-    height:26px;
+    height:36px;
     display:block;
   }
   .brand-mark{
@@ -95,13 +83,13 @@
     font-weight:700;
     letter-spacing:-0.035em;
     line-height:1.02;
-    color:#fff;
+    color:var(--on-ink);
     margin:0 0 12px 0;
   }
   .portal-subtitle{
     font-size:13.5px;
     line-height:1.55;
-    color:#C3CAD6;
+    color:var(--on-ink-dim);
     margin:0;
     max-width:30ch;
   }
@@ -114,7 +102,7 @@
   }
   .meta{margin:0;font-family:var(--mono);font-size:12px;line-height:1.6;}
   .meta dt{color:var(--on-ink-dim);}
-  .meta dd{margin:0;color:#fff;font-weight:600;}
+  .meta dd{margin:0;color:var(--on-ink);font-weight:600;}
   .legend{
     list-style:none;
     margin:0;padding:0;
@@ -129,7 +117,7 @@
   /* ---------- Marcadores de status (compartilhados) ---------- */
   .dot{
     width:9px;height:9px;border-radius:50%;
-    background:#3FB07F;
+    background:var(--green);
     flex-shrink:0;
   }
   .tag-soon{
@@ -139,7 +127,7 @@
     text-transform:uppercase;
     padding:4px 10px;
     border-radius:20px;
-    background:#EFF1F5;
+    background:var(--slate-soft);
     color:var(--muted-strong);
     white-space:nowrap;
   }
@@ -255,7 +243,7 @@
     border-radius:10px;
     background:var(--surface);
     border:1px solid var(--line-strong);
-    color:var(--ink);
+    color:var(--text);
     transition:background-color .16s var(--ease), border-color .16s var(--ease), color .16s var(--ease);
   }
   .m-icon svg{width:19px;height:19px;display:block;}
@@ -311,11 +299,11 @@
   .module.is-soon:focus-visible{
     background:var(--surface);
     border-color:var(--line-strong);
-    box-shadow:0 10px 24px -14px rgba(18,26,43,.22);
+    box-shadow:0 10px 24px -14px rgba(var(--sombra-rgb),.22);
   }
   .module:focus-visible::before{transform:scaleY(1);}
   .module:focus-visible .m-num{color:var(--accent);}
-  .module:focus-visible .m-icon{background:var(--accent);border-color:var(--accent);color:#fff;}
+  .module:focus-visible .m-icon{background:var(--accent);border-color:var(--accent);color:var(--on-accent);}
   .module:focus-visible .m-cta{opacity:1;transform:none;}
   .module:focus-visible .m-arrow{color:var(--accent);transform:translateX(3px);}
 
@@ -323,18 +311,18 @@
     .module:hover{
       background:var(--surface);
       border-color:var(--line-strong);
-      box-shadow:0 10px 24px -14px rgba(18,26,43,.22);
+      box-shadow:0 10px 24px -14px rgba(var(--sombra-rgb),.22);
     }
     .module:hover::before{transform:scaleY(1);}
     .module:hover .m-num{color:var(--accent);}
-    .module:hover .m-icon{background:var(--accent);border-color:var(--accent);color:#fff;}
+    .module:hover .m-icon{background:var(--accent);border-color:var(--accent);color:var(--on-accent);}
     .module:hover .m-cta{opacity:1;transform:none;}
     .module:hover .m-arrow{color:var(--accent);transform:translateX(3px);}
 
     /* módulo em desenvolvimento: mantém o comportamento original — sem
        destaque de "pronto para abrir", só um leve preenchimento */
     .module.is-soon{cursor:default;}
-    .module.is-soon:hover{box-shadow:none;border-color:var(--line);background:rgba(255,255,255,.55);}
+    .module.is-soon:hover{box-shadow:none;border-color:var(--line);background:rgba(var(--surface-rgb),.55);}
     .module.is-soon:hover::before{transform:scaleY(0);}
     .module.is-soon:hover .m-num{color:var(--muted);}
     .module.is-soon:hover .m-icon{background:var(--ai-bg);border-color:transparent;color:var(--ai);}
@@ -342,7 +330,7 @@
     .module.is-soon:hover .m-arrow{color:var(--muted);transform:none;}
   }
   .module:active{background:var(--brand-tint);}
-  .module.is-soon:active{background:rgba(255,255,255,.55);}
+  .module.is-soon:active{background:rgba(var(--surface-rgb),.55);}
 
 
   /* ---------- Módulos recolhíveis (acordeão) ----------
@@ -394,7 +382,7 @@
   @media (hover:hover){
     .group-toggle:hover{
       background:var(--surface);
-      box-shadow:0 0 0 1px var(--line), 0 10px 24px -14px rgba(18,26,43,.22);
+      box-shadow:0 0 0 1px var(--line), 0 10px 24px -14px rgba(var(--sombra-rgb),.22);
     }
     .group-toggle:hover .gt-chev{color:var(--brand);}
   }
@@ -419,7 +407,7 @@
   .module.is-current{
     background:var(--surface);
     border-color:var(--accent);
-    box-shadow:0 10px 24px -14px rgba(18,26,43,.22);
+    box-shadow:0 10px 24px -14px rgba(var(--sombra-rgb),.22);
   }
   .module.is-current::before{transform:scaleY(1);}
   .module.is-current .m-num{color:var(--accent);}
@@ -495,7 +483,8 @@
   <!-- ================= Identidade ================= -->
   <aside class="identity">
     <div class="identity-top">
-      <img src="assets/quintaluz-logo.svg" alt="Quintaluz">
+      <img src="assets/bendito-cafe-logo.svg" alt="Bendito Café">
+      <span id="temaSlot"></span>
     </div>
 
     <div class="identity-brand">
@@ -749,8 +738,8 @@
     </main>
 
     <footer class="catalog-foot">
-      <span>Quintaluz Cafés (empresa fictícia) — dados sintéticos para demonstração</span>
-      <span>Portal de BI · v1.0</span>
+      <span>Portal de Compras · Bendito Café</span>
+      <span>Portal de BI · v2.0</span>
     </footer>
   </div>
 
@@ -758,6 +747,9 @@
 
 <!-- Período da base: vem de shared/portal-meta.js, regenerado automaticamente a cada rebuild dos módulos
      (shared_py/etl_common.py). O texto estático acima é só reserva caso o arquivo não carregue. -->
+<script>
+  (function(){ var slot = document.getElementById('temaSlot'); if (slot && window.criarBotaoTema) slot.replaceWith(criarBotaoTema()); })();
+</script>
 <script src="shared/portal-meta.js"></script>
 <script>
   (function(){

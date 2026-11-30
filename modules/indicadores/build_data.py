@@ -36,8 +36,7 @@ META_DIO_2026 = 15
 
 # Mesma lista usada no modulo de Fornecedores, para manter consistencia
 EXCLUDE_GRUPOS_RAW = [
-    'MANUTENCAO', 'CONSUMO', 'UTENSILIOS',
-    'DESCARTAVEIS', 'CIGARROS', 'MAQUINAS E EQUIPAMENTOS', 'SERVICOS'
+    'MAQUINAS E EQUIPAMENTOS', 'SERVICOS'
 ]
 
 FORN_COL = 'RAZAO FORNECEDOR'

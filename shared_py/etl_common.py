@@ -33,12 +33,12 @@ ordem, SEMPRE, antes de devolver o DataFrame para qualquer modulo — as
 seguintes etapas:
 
   1. `padronizar_fornecedores()` — consolida variacoes de nome do mesmo
-     fornecedor (ex: "DISTRIB. VETAMON LTDA" -> "DISTRIBUIDORA VETAMON LTDA") na coluna RAZAO FORNECEDOR.
-  2. Remove os fornecedores em `FORNECEDORES_EXCLUIDOS` (ex: "QUINTALUZ
+     fornecedor (ex: "DISTRIB. CORVANE LTDA" -> "DISTRIBUIDORA CORVANE LTDA") na coluna RAZAO FORNECEDOR.
+  2. Remove os fornecedores em `FORNECEDORES_EXCLUIDOS` (ex: "BENDITO
      CENTRAL DE PRODUCAO LTDA" — a central de producao do proprio grupo,
      transacao intercompany, nao fornecedor externo real).
   3. `tratar_dados_pre_analise()` — pequenos ajustes de categorizacao
-     (GRUPOS_RENOMEADOS: GRUPO "MERCEARIA SECA" -> "MERCEARIA"; item "CREME CHANTILLY" reclassificado
+     (GRUPOS_RENOMEADOS: GRUPO "XAROPES/COMPLEMENTOS" -> "XAROPES E COMPLEMENTOS"; item "CREME CHANTILLY" reclassificado
      para GRUPO "LATICINIOS" / SUBGRUPO "CREMES E MANTEIGAS"; itens com nomes diferentes
      que sao o mesmo item sao unificados sob um unico nome — ver
      `ITENS_UNIFICADOS`).
@@ -78,11 +78,11 @@ REQUIRED_RAW_COLUMNS = list(COLUMN_MAP.keys())
 # ============================================================
 _MAPA_EXATO = {
     # Variantes de grafia dos fornecedores ficticios da base sintetica (scripts/gerar_dados_sinteticos.py, ANCORAS)
-    "TORREFACAO BARILO S A": "TORREFACAO BARILO S/A",
-    "TORREFACAO BARILO SA - FILIAL 2": "TORREFACAO BARILO S/A",
-    "DISTRIB. VETAMON LTDA": "DISTRIBUIDORA VETAMON LTDA",
-    "DISTRIBUIDORA VETAMON LTDA.": "DISTRIBUIDORA VETAMON LTDA",
-    "LATICINIOS QUIRANA LTDA - MATRIZ": "LATICINIOS QUIRANA LTDA",
+    "TORREFACAO TAVERLIN S A": "TORREFACAO TAVERLIN S/A",
+    "TORREFACAO TAVERLIN SA - FILIAL 2": "TORREFACAO TAVERLIN S/A",
+    "DISTRIB. CORVANE LTDA": "DISTRIBUIDORA CORVANE LTDA",
+    "DISTRIBUIDORA CORVANE LTDA.": "DISTRIBUIDORA CORVANE LTDA",
+    "LATICINIOS MARVELO LTDA - MATRIZ": "LATICINIOS MARVELO LTDA",
 }
 
 
@@ -96,7 +96,7 @@ _MAPA_EXATO = {
 # os modulos que chamam raw_to_consolidada(), sem precisar repetir em cada
 # build_data.py.
 FORNECEDORES_EXCLUIDOS = [
-    'QUINTALUZ CENTRAL DE PRODUCAO LTDA',
+    'BENDITO CENTRAL DE PRODUCAO LTDA',
 ]
 
 
@@ -104,9 +104,9 @@ def padronizar_fornecedores(df):
     """
     Consolida variacoes de nome na coluna RAZAO FORNECEDOR.
     Regras (aplicadas em ordem):
-      1. Qualquer nome que contenha a substring "LUPULAR" (filiais e
+      1. Qualquer nome que contenha a substring "FONTAREL" (filiais e
          distribuidoras da mesma fabricante de bebidas) e substituido integralmente
-         por "BEBIDAS LUPULAR S/A".
+         por "BEBIDAS FONTAREL S/A".
       2. Nomes com correspondencia exata no _MAPA_EXATO sao substituidos
          pelo valor mapeado.
     Retorna o DataFrame com a coluna corrigida.
@@ -114,8 +114,8 @@ def padronizar_fornecedores(df):
     col = "RAZAO FORNECEDOR"
     if col not in df.columns:
         return df
-    mascara_lupular = df[col].str.contains(r"LUPULAR", case=False, na=False)
-    df.loc[mascara_lupular, col] = "BEBIDAS LUPULAR S/A"
+    mascara_fontarel = df[col].str.contains(r"FONTAREL", case=False, na=False)
+    df.loc[mascara_fontarel, col] = "BEBIDAS FONTAREL S/A"
     df[col] = df[col].replace(_MAPA_EXATO)
     return df
 
@@ -125,10 +125,10 @@ def padronizar_fornecedores(df):
 # ============================================================
 # nome como vem na planilha bruta -> nome exibido em TODO o portal. E o unico ponto onde o nome de uma categoria e
 # definido: para renomear outra, acrescente uma entrada aqui e reconstrua os modulos (ver README, "Rotina semanal").
-# Varias origens podem apontar para o mesmo nome (a base traz "MERCEARIA" e "MERCEARIA SECA" para a mesma categoria).
+# Varias origens podem apontar para o mesmo nome (a base traz "XAROPES E COMPLEMENTOS" e "XAROPES/COMPLEMENTOS" para a mesma categoria).
 GRUPOS_RENOMEADOS = {
-    'MERCEARIA': 'MERCEARIA',
-    'MERCEARIA SECA': 'MERCEARIA',
+    'XAROPES E COMPLEMENTOS': 'XAROPES E COMPLEMENTOS',
+    'XAROPES/COMPLEMENTOS': 'XAROPES E COMPLEMENTOS',
 }
 
 # Ordem das categorias que dependem do nome so para ordenar (series e cores do grafico de evolucao mensal, desempate de
@@ -186,9 +186,9 @@ def tratar_dados_pre_analise(df):
     """
     Aplica tratamentos especificos nos dados antes de qualquer analise.
     Regras:
-      1. Atualiza a coluna 'GRUPO' conforme GRUPOS_RENOMEADOS: 'MERCEARIA' e 'MERCEARIA SECA'
-         (variantes encontradas na base bruta) -> 'MERCEARIA' (nome exibido no portal).
-      2. Trata o item 'CREME CHANTILLY' (cadastrado por engano em CONGELADOS): define
+      1. Atualiza a coluna 'GRUPO' conforme GRUPOS_RENOMEADOS: 'XAROPES E COMPLEMENTOS' e
+         'XAROPES/COMPLEMENTOS' (variantes da base bruta) -> 'XAROPES E COMPLEMENTOS'.
+      2. Trata o item 'CREME CHANTILLY' (cadastrado por engano em BEBIDAS PRONTAS): define
          'GRUPO' = 'LATICINIOS' e 'SUBGRUPO' = 'CREMES E MANTEIGAS'. Sobrescreve
          valores existentes.
       3. Unifica itens com nomes diferentes que sao o mesmo item
@@ -305,7 +305,7 @@ def raw_to_consolidada(path, sheet_name=None, extra_columns=None):
     df['MES'] = df['DATA_LANCAMENTO'].dt.strftime('%Y-%m')
 
     # Normaliza caixa/espacos antes de padronizar (a planilha bruta traz nomes
-    # de fornecedor em capitalizacoes inconsistentes — "Hortifruti Sarvedo Ltda" vs "HORTIFRUTI SARVEDO LTDA").
+    # de fornecedor em capitalizacoes inconsistentes — "Hortifruti Savinel Ltda" vs "HORTIFRUTI SAVINEL LTDA").
     df['RAZAO FORNECEDOR'] = df['RAZAO FORNECEDOR'].astype(str).str.upper().str.strip()
 
     df = padronizar_fornecedores(df)

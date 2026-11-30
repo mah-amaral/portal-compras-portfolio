@@ -3,58 +3,63 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Página não encontrada · Portal de Compras</title>
+<title>Página não encontrada · Bendito Café</title>
 <meta name="robots" content="noindex">
 <!--
   O GitHub Pages serve este arquivo para QUALQUER endereco inexistente, em qualquer profundidade
   (ex.: /repo/modules/x/nao-existe). Por isso tudo aqui e' embutido (estilo, logo e favicon) e o link
   de volta ao menu e' calculado em JavaScript, em vez de usar caminhos relativos.
+  As cores repetem as de shared/portal-tokens.css (a fonte do tema), que esta pagina nao consegue carregar.
 -->
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232453A6'/%3E%3Cpath d='M9 15 A5.5 5.5 0 0 1 20 15 Z' fill='%236E9BF0'/%3E%3Cpath d='M6.5 15 H22.5 V16.5 A8 8 0 0 1 6.5 16.5 Z' fill='none' stroke='white' stroke-width='2'/%3E%3Cpath d='M22.5 16.5 H24 A2.75 2.75 0 0 1 24 22 H22' fill='none' stroke='white' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M4.5 27.3 H26.5' stroke='%23EEF1F7' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22 width=%2264%22 height=%2264%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%235C3A21%22/%3E%3Cpath d=%22M45.16 27.21 L45.69 28.83 L46.11 30.47 L46.43 32.12 L46.64 33.77 L46.74 35.40 L46.73 37.02 L46.60 38.59 L46.36 40.11 L46.02 41.57 L45.57 42.96 L45.01 44.26 L44.35 45.47 L43.60 46.58 L42.77 47.58 L41.85 48.46 L40.85 49.21 L39.79 49.84 L38.67 50.32 L37.50 50.67 L36.28 50.88 L35.04 50.94 L33.77 50.86 L32.48 50.63 L31.20 50.26 L29.92 49.76 L28.65 49.11 L27.41 48.34 L26.21 47.45 L25.05 46.43 L23.94 45.31 L22.90 44.08 L21.92 42.77 L21.02 41.37 L20.20 39.90 L19.48 38.37 L18.84 36.79 L18.31 35.17 L17.89 33.53 L17.57 31.88 L17.36 30.23 L17.26 28.60 L17.27 26.98 L17.40 25.41 L17.64 23.89 L17.98 22.43 L18.43 21.04 L18.99 19.74 L19.65 18.53 L20.40 17.42 L21.23 16.42 L22.15 15.54 L23.15 14.79 L24.21 14.16 L25.33 13.68 L26.50 13.33 L27.72 13.12 L28.96 13.06 L30.23 13.14 L31.52 13.37 L32.80 13.74 L34.08 14.24 L35.35 14.89 L36.59 15.66 L37.79 16.55 L38.95 17.57 L40.06 18.69 L41.10 19.92 L42.08 21.23 L42.98 22.63 L43.80 24.10 L44.52 25.63 Z%22 fill=%22%23F4ECE1%22/%3E%3Cpath d=%22M26.70 17.43 L26.26 18.97 L25.89 20.48 L25.63 21.95 L25.54 23.36 L25.64 24.69 L25.97 25.95 L26.52 27.12 L27.30 28.21 L28.28 29.23 L29.43 30.19 L30.68 31.10 L32.00 32.00 L33.32 32.90 L34.57 33.81 L35.72 34.77 L36.70 35.79 L37.48 36.88 L38.03 38.05 L38.36 39.31 L38.46 40.64 L38.37 42.05 L38.11 43.52 L37.74 45.03 L37.30 46.57%22 fill=%22none%22 stroke=%22%235C3A21%22 stroke-width=%224.5%22 stroke-linecap=%22round%22/%3E%3C/svg%3E">
 <style>
   :root{
-    --brand:#2453A6; --brand-deep:#15306A; --brand-light:#6E9BF0;
-    --ink:#121A2B; --paper:#F6F7FA; --surface:#FFFFFF; --line:#E1E5EE; --muted:#6B7385; --on-ink:#EEF1F7;
-    --sans:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color-scheme:light;
+    --bg:#F4ECE1; --surface:#FFFBF5; --border:#E3D5C3; --text:#2E1D14; --text-soft:#6B5546; --text-faint:#776251;
+    --accent:#5C3A21; --brand:#C08B56; --brand-light:#D3A06A; --ink:#2E1D14; --on-ink:#F4ECE1; --sombra:46,29,20;
+    --titulo:"Fraunces", Georgia, "Times New Roman", serif;
+    --texto:"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      color-scheme:dark;
+      --bg:#17110D; --surface:#221913; --border:#3A2C22; --text:#F2E8DC; --text-soft:#C9B8A6; --text-faint:#A8957F;
+      --accent:#D6A77A; --brand:#D29B62; --brand-light:#E7C79B; --ink:#0F0A07; --on-ink:#F2E8DC; --sombra:0,0,0;
+    }
   }
   *{box-sizing:border-box;}
   html,body{margin:0;padding:0;}
   body{
     min-height:100vh;display:flex;flex-direction:column;
-    background:var(--paper);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;
+    background:var(--bg);color:var(--text);font-family:var(--texto);-webkit-font-smoothing:antialiased;
   }
-  .topbar{background:var(--ink);color:var(--on-ink);padding:14px 24px;display:flex;align-items:center;}
-  .topbar svg{height:24px;width:auto;display:block;}
+  .topbar{background:var(--ink);color:var(--on-ink);padding:12px 24px;display:flex;align-items:center;}
+  .topbar svg{height:30px;width:auto;display:block;}
   main{flex:1;display:flex;align-items:center;justify-content:center;padding:40px 16px;}
   .card{
-    background:var(--surface);border:1px solid var(--line);border-radius:12px;
-    box-shadow:0 1px 2px rgba(18,26,43,.04), 0 6px 24px rgba(18,26,43,.06);
+    background:var(--surface);border:1px solid var(--border);border-radius:12px;
+    box-shadow:0 1px 2px rgba(var(--sombra),.05), 0 10px 28px -18px rgba(var(--sombra),.22);
     max-width:460px;width:100%;padding:36px 32px;text-align:center;
   }
-  .code{font-size:44px;font-weight:800;letter-spacing:-.02em;color:var(--brand);margin:0;}
+  .code{font-family:var(--titulo);font-size:46px;font-weight:700;letter-spacing:-.02em;color:var(--accent);margin:0;}
   .mark{display:block;width:28px;height:3px;border-radius:2px;background:var(--brand);margin:14px auto 18px;}
-  h1{font-size:19px;margin:0 0 8px;}
-  p{font-size:14px;line-height:1.5;color:var(--muted);margin:0 0 24px;}
+  h1{font-family:var(--titulo);font-size:20px;font-weight:600;margin:0 0 8px;}
+  p{font-size:14px;line-height:1.5;color:var(--text-soft);margin:0 0 24px;}
   .btn{
     display:inline-flex;align-items:center;gap:8px;text-decoration:none;
-    background:var(--brand);color:#fff;font-weight:700;font-size:13px;padding:10px 18px;border-radius:8px;
+    background:var(--brand);color:var(--ink);font-weight:700;font-size:13px;padding:10px 18px;border-radius:10px;
   }
-  .btn:hover{background:var(--brand-deep);}
-  .btn:focus-visible{outline:2px solid var(--brand-light);outline-offset:2px;}
+  .btn:hover{background:var(--brand-light);}
+  .btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
   .btn svg{width:15px;height:15px;}
-  footer{font-size:12px;color:var(--muted);text-align:center;padding:18px 16px;}
+  footer{font-size:12px;color:var(--text-faint);text-align:center;padding:18px 16px;line-height:1.5;}
+  footer strong{color:var(--text-soft);}
 </style>
 </head>
 <body>
 
 <div class="topbar">
-  <svg viewBox="0 0 142 32" role="img" aria-label="Quintaluz">
-    <path d="M9 15 A5.5 5.5 0 0 1 20 15 Z" fill="#6E9BF0"/>
-    <path d="M6.5 15 H22.5 V16.5 A8 8 0 0 1 6.5 16.5 Z" fill="none" stroke="#EEF1F7" stroke-width="2.2" stroke-linejoin="round"/>
-    <path d="M22.5 16.5 H24 A2.75 2.75 0 0 1 24 22 H22" fill="none" stroke="#EEF1F7" stroke-width="2.2" stroke-linecap="round"/>
-    <path d="M4.5 27.3 H26.5" fill="none" stroke="#6E9BF0" stroke-width="2.2" stroke-linecap="round"/>
-    <text x="40" y="22.5" font-family="Segoe UI, -apple-system, Roboto, Helvetica, Arial, sans-serif" font-size="19" font-weight="600" fill="#FFFFFF" textLength="100" lengthAdjust="spacingAndGlyphs">quintaluz</text>
-  </svg>
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 172 40" role="img" aria-label="Bendito Café"><title>Bendito Café</title><g transform="scale(0.625)"><circle cx="32" cy="32" r="30" fill="#2E1D14"/><path d="M42.75 30.72 L43.21 32.13 L43.58 33.56 L43.85 35.00 L44.03 36.45 L44.10 37.88 L44.08 39.28 L43.96 40.66 L43.74 41.99 L43.42 43.27 L43.00 44.49 L42.50 45.63 L41.91 46.70 L41.23 47.67 L40.48 48.55 L39.66 49.32 L38.77 49.99 L37.82 50.54 L36.81 50.97 L35.77 51.29 L34.69 51.47 L33.58 51.54 L32.45 51.47 L31.31 51.28 L30.16 50.97 L29.03 50.54 L27.90 49.99 L26.81 49.32 L25.74 48.54 L24.71 47.66 L23.73 46.69 L22.81 45.63 L21.95 44.48 L21.16 43.26 L20.44 41.98 L19.81 40.65 L19.25 39.28 L18.79 37.87 L18.42 36.44 L18.15 35.00 L17.97 33.55 L17.90 32.12 L17.92 30.72 L18.04 29.34 L18.26 28.01 L18.58 26.73 L19.00 25.51 L19.50 24.37 L20.09 23.30 L20.77 22.33 L21.52 21.45 L22.34 20.68 L23.23 20.01 L24.18 19.46 L25.19 19.03 L26.23 18.71 L27.31 18.53 L28.42 18.46 L29.55 18.53 L30.69 18.72 L31.84 19.03 L32.97 19.46 L34.10 20.01 L35.19 20.68 L36.26 21.46 L37.29 22.34 L38.27 23.31 L39.19 24.37 L40.05 25.52 L40.84 26.74 L41.56 28.02 L42.19 29.35 Z" fill="#B07A45"/><path d="M26.38 22.31 L26.04 23.64 L25.74 24.94 L25.54 26.21 L25.48 27.43 L25.58 28.59 L25.87 29.68 L26.35 30.71 L27.02 31.66 L27.85 32.55 L28.82 33.40 L29.89 34.21 L31.00 35.00 L32.11 35.79 L33.18 36.60 L34.15 37.45 L34.98 38.34 L35.65 39.29 L36.13 40.32 L36.42 41.41 L36.52 42.57 L36.46 43.79 L36.26 45.06 L35.96 46.36 L35.62 47.69" fill="none" stroke="#2E1D14" stroke-width="3" stroke-linecap="round"/><path d="M38.50 17.50 L39.40 17.56 L40.29 17.61 L41.16 17.64 L42.01 17.64 L42.83 17.59 L43.61 17.49 L44.36 17.33 L45.06 17.11 L45.71 16.82 L46.31 16.46 L46.86 16.02 L47.36 15.51 L47.81 14.93 L48.21 14.29 L48.58 13.59 L48.91 12.84 L49.21 12.04 L49.49 11.21 L49.75 10.36 L50.00 9.50 L50.00 9.50 L49.10 9.44 L48.21 9.39 L47.34 9.36 L46.49 9.36 L45.67 9.41 L44.89 9.51 L44.14 9.67 L43.44 9.89 L42.79 10.18 L42.19 10.54 L41.64 10.98 L41.14 11.49 L40.69 12.07 L40.29 12.71 L39.92 13.41 L39.59 14.16 L39.29 14.96 L39.01 15.79 L38.75 16.64 L38.50 17.50 Z" fill="#7E9460"/></g><text x="48" y="25" font-family="Fraunces, Georgia, 'Times New Roman', serif" font-size="23" font-weight="600" letter-spacing="-0.4" fill="#F4ECE1">Bendito</text><text x="49" y="37" font-family="Inter, 'Segoe UI', -apple-system, Roboto, Arial, sans-serif" font-size="8.5" font-weight="600" letter-spacing="3.2" fill="#D3A06A">CAFÉ</text></svg>
 </div>
 
 <main>
@@ -70,7 +75,7 @@
   </div>
 </main>
 
-<footer>Portal de Compras · projeto de portfólio com dados 100% sintéticos</footer>
+<footer><strong>Bendito Café é uma empresa fictícia.</strong> Portal de Compras de portfólio, com dados 100% sintéticos.</footer>
 
 <script>
   // Em um site de projeto do GitHub Pages (usuario.github.io/repositorio/...), o menu fica em /repositorio/.

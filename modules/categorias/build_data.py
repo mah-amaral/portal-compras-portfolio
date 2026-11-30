@@ -27,8 +27,7 @@ from etl_common import raw_to_consolidada, chave_ordem_grupo  # noqa: E402
 
 # Mesma lista usada nos demais modulos do portal
 EXCLUDE_GRUPOS_RAW = [
-    'MANUTENCAO', 'CONSUMO', 'UTENSILIOS',
-    'DESCARTAVEIS', 'CIGARROS', 'MAQUINAS E EQUIPAMENTOS', 'SERVICOS'
+    'MAQUINAS E EQUIPAMENTOS', 'SERVICOS'
 ]
 
 FORN_COL = 'RAZAO FORNECEDOR'

@@ -12,8 +12,8 @@ try {
      para mostrar o fluxo, nao uma trava de seguranca.
    ===================================================================== */
 
-const STORAGE_KEY = 'quintaluz_cafes_pipeline_projetos_v2';
-const UNLOCK_KEY = 'quintaluz_pipeline_edit_unlocked';
+const STORAGE_KEY = 'bendito_cafe_pipeline_projetos_v2';
+const UNLOCK_KEY = 'bendito_cafe_pipeline_edit_unlocked';
 const EDIT_PASSWORD = 'demo';   // senha de DEMONSTRACAO, exibida na propria janela de desbloqueio
 
 /* Modo somente leitura: com `true` a página vira só visualização — sem senha, sem botões de edição, sem ler nem gravar
@@ -41,7 +41,7 @@ const COUNT_IDS = {
 };
 
 /* =====================================================================
-   Dados iniciais — projetos FICTICIOS do Grupo Quintaluz (versao de
+   Dados iniciais — projetos FICTICIOS do Bendito Café (versao de
    demonstracao). Status, etapas, datas e savings foram escritos para o
    portfolio e servem de exemplo para todos os filtros e colunas do Kanban.
    ===================================================================== */
@@ -651,7 +651,7 @@ renderAll();
 } catch(err) {
   console.error('Erro ao montar o Pipeline de Projetos:', err);
   document.body.insertAdjacentHTML('afterbegin',
-    '<div style="background:#C0442C;color:#fff;padding:14px 24px;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;font-size:13px;">' +
+    '<div style="background:var(--red);color:var(--on-accent);padding:14px 24px;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;font-size:13px;">' +
     '<strong>Erro ao carregar a página:</strong> ' + (err && err.message ? err.message : err) +
     '. Tente recarregar; se persistir, verifique se o arquivo foi aberto/baixado corretamente.' +
     '</div>');

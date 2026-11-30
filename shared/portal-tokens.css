@@ -1,0 +1,185 @@
+/* ==========================================================================
+   Bendito Café — tema do Portal de Compras: ÚNICA fonte de cores e fontes
+   --------------------------------------------------------------------------
+   Todas as páginas (menu, módulos e 404) carregam este arquivo antes dos
+   próprios estilos. Os CSS dos módulos, o portal-charts.js e os dashboards
+   só usam as variáveis abaixo (em JS, via cor('--token') do portal-tema.js).
+   Para mudar a identidade visual, edite só este arquivo.
+
+   Paleta: do grão torrado ao creme do leite, com verde musgo de apoio.
+     Espresso     #2E1D14  texto e fundos escuros (cabeçalhos)
+     Café torrado #5C3A21  cor principal (dados, ações, foco)
+     Caramelo     #B07A45  destaque (aba ativa, chips, ação primária)
+     Creme        #F4ECE1  fundo claro
+     Musgo        #3F4A2F  apoio e status positivo
+
+   Contraste (WCAG AA) conferido nos dois modos: texto ≥ 4,5:1 sobre o fundo
+   e os cards; elementos gráficos e as 8 primeiras séries ≥ 3:1 sobre o card.
+
+   Modo escuro: segue o sistema; o botão do topo grava a escolha em
+   localStorage e aplica data-theme="dark" | "light" no <html>.
+   ========================================================================== */
+
+:root{
+  color-scheme:light;
+
+  /* ---------- tipografia ---------- */
+  --font-titulo:"Fraunces", Georgia, "Times New Roman", serif;
+  --font-texto:"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-mono:"Inter", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --sans:var(--font-texto);
+  --mono:var(--font-mono);
+  --sans-portal:var(--font-texto);
+  --mono-portal:var(--font-mono);
+
+  /* ---------- superfícies e neutros ---------- */
+  --bg:#F4ECE1;            /* creme: fundo da página */
+  --paper:var(--bg);
+  --surface:#FFFBF5;       /* cards, tabelas, filtros */
+  --surface-2:#F9F3EA;     /* faixas e células neutras */
+  --slate-soft:#EFE5D8;    /* preenchimento neutro (chips, trilhas) */
+  --grid:#EBE0D1;          /* grade dos gráficos */
+  --border:#E3D5C3;
+  --line:var(--border);
+  --border-strong:#CDBBA6;
+  --line-strong:var(--border-strong);
+  --text:#2E1D14;
+  --text-soft:#6B5546;
+  --muted:var(--text-soft);
+  --muted-strong:var(--text-soft);
+  --text-faint:#776251;
+
+  /* ---------- marca ---------- */
+  --accent:#5C3A21;        /* café torrado */
+  --accent-dark:#3E2716;
+  --accent-mid:#A07A5C;
+  --accent-soft:#F0E3D3;
+  --on-accent:#FFFBF5;     /* texto sobre café, musgo e vermelho */
+  --brand:#C08B56;         /* caramelo: aba ativa, chip ativo, ação primária */
+  --brand-deep:#8A5A2B;
+  --brand-light:#D3A06A;
+  --brand-tint:#F1E3CF;
+  --moss:#3F4A2F;          /* verde musgo */
+  --moss-soft:#E5E9DA;
+  --focus:var(--accent);
+
+  /* ---------- cabeçalho (espresso) ---------- */
+  --ink:#2E1D14;
+  --ink-2:#3B271B;
+  --on-ink:#F4ECE1;
+  --on-ink-dim:#CDBBA6;
+  --on-ink-faint:#A8957F;
+  --ink-line:rgba(244,236,225,.12);
+  --ink-fill:rgba(244,236,225,.06);
+  --ink-fill-strong:rgba(244,236,225,.14);
+
+  /* ---------- status ---------- */
+  --green:#3F6B35;  --green-dark:#2C4D25;  --green-soft:#E3ECD8;
+  --amber:#B2783A;  --amber-dark:#7A4E0F;  --amber-soft:#F6E8D2;
+  --red:#A23B2C;    --red-dark:#7A2A1F;    --red-soft:#F6E1DB;
+  --yellow:#766210; --yellow-soft:#F5EDCF;
+  --orange:#94501F; --orange-soft:#F6E2D2;
+  --slate:#A08C78;  /* neutro de dado (classe C, "outros") */
+  --active-green:var(--green);
+  --active-green-bg:var(--green-soft);
+
+  /* ---------- séries de gráfico (ordem fixa) ---------- */
+  --serie-1:#5C3A21;  /* café */
+  --serie-2:#B2783A;  /* caramelo */
+  --serie-3:#4F6B3A;  /* musgo */
+  --serie-4:#44627D;  /* ardósia */
+  --serie-5:#A8503C;  /* terracota */
+  --serie-6:#857250;  /* areia */
+  --serie-7:#7A5C7E;  /* ameixa */
+  --serie-8:#3E7C74;  /* eucalipto */
+  --serie-9:#C49A5C;  /* mel */
+  --serie-10:#8FA06A; /* oliva */
+  --serie-11:#9C7B6A; /* rosé */
+  --serie-12:#A89A88; /* cinza-areia */
+  --heat-0:#FFFBF5;   /* mapa de calor: do card ao café */
+  --heat-1:#5C3A21;
+
+  /* ---------- canais RGB (para transparências em CSS) ---------- */
+  --accent-rgb:92,58,33;
+  --on-ink-rgb:244,236,225;
+  --surface-rgb:255,251,245;
+
+  /* ---------- forma ---------- */
+  --sombra-rgb:46,29,20;
+  --shadow:0 1px 2px rgba(var(--sombra-rgb),.05), 0 10px 28px -18px rgba(var(--sombra-rgb),.22);
+  --overlay:rgba(var(--sombra-rgb),.45);
+}
+
+/* ---------- modo escuro: mesma paleta, tons de café torrado ao fundo ---------- */
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#17110D; --surface:#221913; --surface-2:#1D150F; --slate-soft:#2C211A; --grid:#30251D;
+    --border:#3A2C22; --border-strong:#54432F;
+    --text:#F2E8DC; --text-soft:#C9B8A6; --text-faint:#A8957F;
+    --accent:#D6A77A; --accent-dark:#EBCBA5; --accent-mid:#8C6A4F; --accent-soft:#3A2A1E; --on-accent:#17110D;
+    --brand:#D29B62; --brand-deep:#EBCBA5; --brand-light:#E7C79B; --brand-tint:#3A2A1E;
+    --moss:#A3B47E; --moss-soft:#2A3122;
+    --ink:#0F0A07; --ink-2:#1F1611; --on-ink:#F2E8DC; --on-ink-dim:#C9B8A6; --on-ink-faint:#A8957F;
+    --green:#8FBF7A; --green-dark:#B4D8A3; --green-soft:#24301F;
+    --amber:#E8B04F; --amber-dark:#F2C77E; --amber-soft:#3A2C14;
+    --red:#E8826F;   --red-dark:#F3AE9F;   --red-soft:#3D211B;
+    --yellow:#D9C15A; --yellow-soft:#342D14;
+    --orange:#E8955A; --orange-soft:#3A2617;
+    --slate:#7F6D5C;
+    --serie-1:#C99B70; --serie-2:#F0C27B; --serie-3:#A3B47E; --serie-4:#86A9C7; --serie-5:#E08A72; --serie-6:#B8A68A;
+    --serie-7:#B596BA; --serie-8:#7DBDB2; --serie-9:#E3C79B; --serie-10:#C6D19A; --serie-11:#D3A99A; --serie-12:#8C7F70;
+    --heat-0:#221913; --heat-1:#D6A77A;
+    --sombra-rgb:0,0,0; --accent-rgb:214,167,122; --on-ink-rgb:242,232,220; --surface-rgb:34,25,19;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#17110D; --surface:#221913; --surface-2:#1D150F; --slate-soft:#2C211A; --grid:#30251D;
+  --border:#3A2C22; --border-strong:#54432F;
+  --text:#F2E8DC; --text-soft:#C9B8A6; --text-faint:#A8957F;
+  --accent:#D6A77A; --accent-dark:#EBCBA5; --accent-mid:#8C6A4F; --accent-soft:#3A2A1E; --on-accent:#17110D;
+  --brand:#D29B62; --brand-deep:#EBCBA5; --brand-light:#E7C79B; --brand-tint:#3A2A1E;
+  --moss:#A3B47E; --moss-soft:#2A3122;
+  --ink:#0F0A07; --ink-2:#1F1611; --on-ink:#F2E8DC; --on-ink-dim:#C9B8A6; --on-ink-faint:#A8957F;
+  --green:#8FBF7A; --green-dark:#B4D8A3; --green-soft:#24301F;
+  --amber:#E8B04F; --amber-dark:#F2C77E; --amber-soft:#3A2C14;
+  --red:#E8826F;   --red-dark:#F3AE9F;   --red-soft:#3D211B;
+  --yellow:#D9C15A; --yellow-soft:#342D14;
+  --orange:#E8955A; --orange-soft:#3A2617;
+  --slate:#7F6D5C;
+  --serie-1:#C99B70; --serie-2:#F0C27B; --serie-3:#A3B47E; --serie-4:#86A9C7; --serie-5:#E08A72; --serie-6:#B8A68A;
+  --serie-7:#B596BA; --serie-8:#7DBDB2; --serie-9:#E3C79B; --serie-10:#C6D19A; --serie-11:#D3A99A; --serie-12:#8C7F70;
+  --heat-0:#221913; --heat-1:#D6A77A;
+  --sombra-rgb:0,0,0; --accent-rgb:214,167,122; --on-ink-rgb:242,232,220; --surface-rgb:34,25,19;
+}
+
+/* ---------- base comum ---------- */
+html{background:var(--bg);}
+body{background:var(--bg);color:var(--text);font-family:var(--font-texto);font-feature-settings:"tnum" 1, "cv11" 1;}
+h1, h2, h3, .brand-title, .section-title, .titulo-marca{font-family:var(--font-titulo);font-optical-sizing:auto;}
+
+/* ---------- aviso de empresa fictícia (rodapé de todas as páginas) ---------- */
+.portal-aviso{
+  margin:0;
+  padding:10px 24px 22px;
+  text-align:center;
+  font:400 12px/1.5 var(--font-texto);
+  color:var(--text-faint);
+}
+.portal-aviso strong{color:var(--text-soft);font-weight:600;}
+.portal-aviso img{display:inline-block;vertical-align:-4px;margin-right:8px;}
+
+/* ---------- botão de tema (claro/escuro) ---------- */
+.theme-toggle{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  height:32px;min-width:32px;padding:0 10px;
+  background:var(--ink-fill);
+  border:1px solid var(--ink-fill-strong);
+  border-radius:20px;
+  color:var(--on-ink);
+  font:600 12.5px/1 var(--font-texto);
+  cursor:pointer;
+}
+.theme-toggle:hover{border-color:var(--brand);}
+.theme-toggle svg{width:15px;height:15px;}

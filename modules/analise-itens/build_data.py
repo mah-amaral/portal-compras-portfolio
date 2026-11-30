@@ -44,8 +44,7 @@ TOP_N_ITENS_GEO = 150
 # Detalhada, que expõe a base tratada como um todo.
 
 EXCLUDE_GRUPOS_RAW = [
-    'MANUTENCAO', 'CONSUMO', 'UTENSILIOS',
-    'DESCARTAVEIS', 'CIGARROS', 'MAQUINAS E EQUIPAMENTOS', 'SERVICOS'
+    'MAQUINAS E EQUIPAMENTOS', 'SERVICOS'
 ]
 
 MONTH_LABELS_PT = {
@@ -89,15 +88,15 @@ def build_dict(series):
 # sem acento e em maiusculas. A ligacao casa -> vertical/regiao vem da propria cmv-casas
 # (via FANTASIA_TO_CMV); aqui so' ficam as opcoes, nao uma lista de casas.
 SEGMENTO_REGIAO_OPCOES = [
-    ('CAFETERIA', 'SP', 'Cafeterias SP'),
-    ('CAFETERIA', 'RJ', 'Cafeterias RJ'),
-    ('CAFETERIA', 'BR', 'Cafeterias BR'),
-    ('BISTRO', 'SP', 'Bistrôs SP'),
-    ('BISTRO', 'RJ', 'Bistrôs RJ'),
-    ('BISTRO', 'BR', 'Bistrôs BR'),
+    ('RUA', 'SP', 'Lojas de rua SP'),
+    ('RUA', 'RJ', 'Lojas de rua RJ'),
+    ('RUA', 'BR', 'Lojas de rua · outras capitais'),
+    ('SHOPPING', 'SP', 'Shoppings SP'),
+    ('SHOPPING', 'RJ', 'Shoppings RJ'),
+    ('SHOPPING', 'BR', 'Shoppings · outras capitais'),
+    ('CORPORATIVO', 'SP', 'Corporativo SP'),
+    ('CORPORATIVO', 'RJ', 'Corporativo RJ'),
     ('QUIOSQUE', 'SP', 'Quiosques SP'),
-    ('QUIOSQUE', 'RJ', 'Quiosques RJ'),
-    ('QUIOSQUE', 'BR', 'Quiosques BR'),
 ]
 
 

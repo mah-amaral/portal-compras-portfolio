@@ -9,7 +9,7 @@ const fmtPct = (v) => (v*100).toFixed(1).replace('.', ',') + '%';
 const fmtPct1 = (v) => v.toFixed(1).replace('.', ',') + '%';
 
 // Estilo dos gráficos (fontes, cores, grade, eixos, rótulos de dados, tooltip, legenda, formatação): shared/portal-charts.js
-const CLASS_COLORS = {A: GFX.cor.valor, B: GFX.cor.indicador, C: '#9AA0A6'};   // classe ABC: azul, âmbar, cinza (as mesmas cores dos selos A/B/C)
+const CLASS_COLORS = {A: GFX.cor.valor, B: GFX.cor.indicador, C: cor('--slate')};   // classe ABC: café, caramelo, cinza (as mesmas cores dos selos A/B/C)
 
 // categoria (grupo): cor fixa pelo nome — a ordem vem do período completo, então não muda com o filtro
 const corCategoria = (() => {
@@ -429,7 +429,7 @@ function renderABCChart(){
 
   const total = periodData().kpis.total_geral;
   const cards = periodData().abc_class_summary.map(d => `
-    <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid #F0F1F3;">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--slate-soft);">
       <div style="display:flex;align-items:center;gap:10px;">
         <span class="pill pill-${d.Classe}">Classe ${d.Classe}</span>
         <span style="font-size:12.5px;color:var(--text-soft);">${d.fornecedores} fornecedores</span>
@@ -781,28 +781,24 @@ function renderHeatmap(){
   const maxVal = rows.length ? Math.max(...rows.flatMap(r => cols.map(c => r[c] || 0)), 1) : 1;
 
   function cellColor(v){
-    if(!v) return '#FAFBFC';
+    if(!v) return cor('--surface-2');
     const t = Math.sqrt(v / maxVal);
-    const r1=243,g1=244,b1=247, r2=14,g2=110,b2=110;
-    const r = Math.round(r1 + (r2-r1)*t);
-    const g = Math.round(g1 + (g2-g1)*t);
-    const b = Math.round(b1 + (b2-b1)*t);
-    return `rgb(${r},${g},${b})`;
+    return misturarCor('--heat-0', '--heat-1', t);
   }
   function textColor(v){
     const t = Math.sqrt(v / maxVal);
-    return t > 0.55 ? '#fff' : 'var(--text)';
+    return t > 0.55 ? 'var(--on-accent)' : 'var(--text)';
   }
 
-  let html = '<thead><tr><th style="position:sticky;left:0;background:#fff;">Fornecedor</th>';
+  let html = '<thead><tr><th style="position:sticky;left:0;background:var(--surface);">Fornecedor</th>';
   cols.forEach(c => html += `<th class="num">${c}</th>`);
   html += '<th class="num">Total</th></tr></thead><tbody>';
   rows.forEach(r => {
     html += `<tr><td class="fname">${r.FORNECEDOR}</td>`;
     cols.forEach(c => {
       const v = r[c] || 0;
-      const bg = cellColor(v);
-      const tc = textColor(v);
+      const leg = v ? legivel(cellColor(v)) : {bg: cellColor(v), color: 'var(--text-faint)'};
+      const bg = leg.bg, tc = leg.color;
       html += `<td style="background:${bg};color:${tc};">${v ? fmtBRL(v) : '—'}</td>`;
     });
     html += `<td class="num" style="font-weight:700;">${fmtBRL(r['TOTAL GERAL'])}</td></tr>`;
@@ -826,9 +822,9 @@ function renderSegmentoTotal(){
 
 /* ===================== Regionalização (Estado/UF real do fornecedor) ===================== */
 const MACRO_REGIAO_ORDEM = ['Norte', 'Nordeste', 'Centro-Oeste', 'Sudeste', 'Sul'];
-const MACRO_REGIAO_COLORS = {   // azul e âmbar do padrão de gráficos + paleta complementar (cor fixa por macro-região)
-  'Sudeste':GFX.cor.valor, 'Nordeste':GFX.cor.indicador, 'Sul':'#7E5BA6',
-  'Centro-Oeste':'#E0B13A', 'Norte':'#4C9F70', 'Não informado':'#9AA0A6',
+const MACRO_REGIAO_COLORS = {   // café e caramelo do padrão de gráficos + paleta complementar (cor fixa por macro-região)
+  'Sudeste':GFX.cor.valor, 'Nordeste':GFX.cor.indicador, 'Sul':cor('--serie-7'),
+  'Centro-Oeste':cor('--amber'), 'Norte':cor('--green'), 'Não informado':cor('--slate'),
 };
 let regioFiltro = null; // UF ou 'NAO_INFORMADO' — definido no primeiro render do período
 let regioSearchTerm = '';
@@ -912,7 +908,7 @@ function renderRegioCountChart(){
   chartRegioCount = criarGrafico({
     canvas: 'chartRegioCount',
     rotulos: grupos.map(g => g.label), valores: grupos.map(g => g.fornecedores_count),
-    cores: grupos.map(g => MACRO_REGIAO_COLORS[g.label] || '#9AA0A6'), tituloSerie: 'Fornecedores',
+    cores: grupos.map(g => MACRO_REGIAO_COLORS[g.label] || cor('--slate')), tituloSerie: 'Fornecedores',
     formato: fmtInteiro, formatoTooltip: (v) => fmtNum(v) + ' fornecedores',
     eixoValor: {maxTicks: 5, inteiro: true}, rotuloCategoria: quebrarRotulo,
   });
@@ -926,7 +922,7 @@ function renderRegioTicketChart(){
   chartRegioTicket = criarGrafico({
     canvas: 'chartRegioTicket',
     rotulos: grupos.map(g => g.label), valores: grupos.map(g => g.fornecedores_count ? g.valor_total/g.fornecedores_count : 0),
-    cores: grupos.map(g => MACRO_REGIAO_COLORS[g.label] || '#9AA0A6'), tituloSerie: 'Ticket médio por fornecedor',
+    cores: grupos.map(g => MACRO_REGIAO_COLORS[g.label] || cor('--slate')), tituloSerie: 'Ticket médio por fornecedor',
     formato: fmtValor, formatoTooltip: fmtBRL,
     eixoValor: {maxTicks: 5}, rotuloCategoria: quebrarRotulo,
   });
@@ -1223,7 +1219,7 @@ function renderRegionalizacao(){
 
   function ifSparkline(values, opts){
     opts = opts || {};
-    const w = opts.width||70, h = opts.height||22, color = opts.color||'#0E6E6E';
+    const w = opts.width||70, h = opts.height||22, color = opts.color||cor('--accent');
     if(!values || values.length < 2 || values.every(v => !v)){
       return `<svg class="if-sparkline" width="${w}" height="${h}"></svg>`;
     }
@@ -1241,7 +1237,7 @@ function renderRegionalizacao(){
   function ifSparklinePrice(par){
     const vals = par[PC.MENSAL].filter(m => ifMonthInRange(m[MC.MES]) && m[MC.PRECO]!=null).map(m => m[MC.PRECO]);
     if(vals.length < 2) return '<span style="color:var(--text-faint);font-size:11px;">—</span>';
-    return ifSparkline(vals, {color:'#5B7FBF'});
+    return ifSparkline(vals, {color:cor('--serie-4')});
   }
 
   /* ---------- KPIs ---------- */
@@ -1307,7 +1303,7 @@ function renderRegionalizacao(){
           <div class="if-forn-name">${f.nome}</div>
           <div class="if-forn-sub">${fmtBRL(f.valorPeriodo)} · <span class="pill pill-${f.resumo.classe}">${f.resumo.classe}</span></div>
         </div>
-        <div class="if-forn-spark">${ifSparkline(f.resumo.sparkline, {color: CLASS_COLORS[f.resumo.classe]||'#0E6E6E'})}</div>
+        <div class="if-forn-spark">${ifSparkline(f.resumo.sparkline, {color: CLASS_COLORS[f.resumo.classe]||cor('--accent')})}</div>
       </div>
     `).join('');
     wrap.querySelectorAll('.if-forn-row').forEach(row => {
@@ -1408,7 +1404,7 @@ function renderRegionalizacao(){
           html += '<td style="color:var(--text-faint);">—</td>';
         } else {
           const isSel = f === ifSelectedFornIdx;
-          html += `<td style="background:${isSel?'var(--accent-soft)':'#F3FBF9'};font-weight:${isSel?'700':'400'};">${fmtBRL2(par[PC.MEDIANA])}</td>`;
+          html += `<td style="background:${isSel?'var(--accent-soft)':cor('--accent-soft')};font-weight:${isSel?'700':'400'};">${fmtBRL2(par[PC.MEDIANA])}</td>`;
         }
       });
       html += '</tr>';
@@ -1632,7 +1628,7 @@ renderAll();
 } catch(err) {
   console.error('Erro ao montar o dashboard:', err);
   document.body.insertAdjacentHTML('afterbegin',
-    '<div style="background:#C0442C;color:#fff;padding:14px 24px;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;font-size:13px;">' +
+    '<div style="background:var(--red);color:var(--on-accent);padding:14px 24px;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;font-size:13px;">' +
     '<strong>Erro ao carregar o dashboard:</strong> ' + (err && err.message ? err.message : err) +
     '. Tente recarregar a página; se persistir, verifique se o arquivo foi aberto/baixado corretamente.' +
     '</div>');

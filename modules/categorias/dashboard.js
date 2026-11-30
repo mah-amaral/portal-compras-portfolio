@@ -7,12 +7,12 @@ const fmtNum = (v) => new Intl.NumberFormat('pt-BR').format(Math.round(v));
 const fmtPct = (v) => (v*100).toFixed(1).replace('.', ',') + '%';
 const fmtPct1 = (v) => v.toFixed(1).replace('.', ',') + '%';
 
-const CLASS_COLORS = {A:'#0E6E6E', B:'#C98A3B', C:'#94A0AF'};
-const CHART_PALETTE = ['#0E6E6E','#C98A3B','#5B7FBF','#8A5AC9','#2F8F5B','#C0442C','#3E5C76','#94A0AF','#B8895A'];
+const CLASS_COLORS = {A:cor('--accent'), B:cor('--amber'), C:cor('--slate')};
+const CHART_PALETTE = [cor('--serie-1'),cor('--serie-2'),cor('--serie-4'),cor('--serie-7'),cor('--serie-3'),cor('--serie-5'),cor('--serie-8'),cor('--serie-12'),cor('--serie-9')];
 
 Chart.defaults.font.family = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
 Chart.defaults.font.size = 11.5;
-Chart.defaults.color = '#5B6472';
+Chart.defaults.color = cor('--text-soft');
 
 /* ===================== Period state ===================== */
 let currentPeriod = ['ALL'];
@@ -244,7 +244,7 @@ function renderDonut(){
         data: summary.map(d => d.valor),
         backgroundColor: summary.map(d => CLASS_COLORS[d.Classe]),
         borderWidth:2,
-        borderColor:'#fff'
+        borderColor:cor('--surface')
       }]
     },
     options:{
@@ -267,12 +267,12 @@ function renderTopCharts(){
     type:'bar',
     data:{
       labels: rows.map(r => r.Categoria),
-      datasets:[{ data: rows.map(r => r['Valor Total']), backgroundColor:'#0E6E6E', borderRadius:4 }]
+      datasets:[{ data: rows.map(r => r['Valor Total']), backgroundColor:cor('--accent'), borderRadius:4 }]
     },
     options:{
       indexAxis:'y', responsive:true, maintainAspectRatio:false,
       plugins:{ legend:{display:false}, tooltip:{callbacks:{label:(ctx)=> ' ' + fmtBRL(ctx.parsed.x)}} },
-      scales:{ x:{ ticks:{callback:(v)=>fmtBRL(v)}, grid:{color:'#EEF0F3'} }, y:{ grid:{display:false}, ticks:{font:{size:10.5}} } }
+      scales:{ x:{ ticks:{callback:(v)=>fmtBRL(v)}, grid:{color:cor('--grid')} }, y:{ grid:{display:false}, ticks:{font:{size:10.5}} } }
     }
   });
 
@@ -282,12 +282,12 @@ function renderTopCharts(){
     type:'bar',
     data:{
       labels: byItens.map(r => r.Categoria),
-      datasets:[{ data: byItens.map(r => r['Itens Únicos']), backgroundColor:'#C98A3B', borderRadius:4 }]
+      datasets:[{ data: byItens.map(r => r['Itens Únicos']), backgroundColor:cor('--amber'), borderRadius:4 }]
     },
     options:{
       indexAxis:'y', responsive:true, maintainAspectRatio:false,
       plugins:{ legend:{display:false}, tooltip:{callbacks:{label:(ctx)=> ' ' + fmtNum(ctx.parsed.x) + ' itens'}} },
-      scales:{ x:{ ticks:{callback:(v)=>fmtNum(v)}, grid:{color:'#EEF0F3'} }, y:{ grid:{display:false}, ticks:{font:{size:10.5}} } }
+      scales:{ x:{ ticks:{callback:(v)=>fmtNum(v)}, grid:{color:cor('--grid')} }, y:{ grid:{display:false}, ticks:{font:{size:10.5}} } }
     }
   });
 
@@ -297,12 +297,12 @@ function renderTopCharts(){
     type:'bar',
     data:{
       labels: byForn.map(r => r.Categoria),
-      datasets:[{ data: byForn.map(r => r['Fornecedores']), backgroundColor:'#5B7FBF', borderRadius:4 }]
+      datasets:[{ data: byForn.map(r => r['Fornecedores']), backgroundColor:cor('--serie-4'), borderRadius:4 }]
     },
     options:{
       indexAxis:'y', responsive:true, maintainAspectRatio:false,
       plugins:{ legend:{display:false}, tooltip:{callbacks:{label:(ctx)=> ' ' + fmtNum(ctx.parsed.x) + ' fornecedores'}} },
-      scales:{ x:{ ticks:{callback:(v)=>fmtNum(v)}, grid:{color:'#EEF0F3'} }, y:{ grid:{display:false}, ticks:{font:{size:10.5}} } }
+      scales:{ x:{ ticks:{callback:(v)=>fmtNum(v)}, grid:{color:cor('--grid')} }, y:{ grid:{display:false}, ticks:{font:{size:10.5}} } }
     }
   });
 }
@@ -393,7 +393,7 @@ function renderRanking(){
    escala para todos os quadros da aba (o dobro do valor ocupa o dobro da área), preenchendo todo o espaço disponível.
    Dois níveis: categorias (blocos, área ~ valor total da categoria) e, dentro de cada uma, TODAS as subcategorias — cada
    uma é um quadro clicável (sem agrupar em "demais").
-   Produção Central, Refeição de Funcionários e CPQ - Produção (juntas, menos de 1% do total) formam um único bloco.
+   Produção Central, Refeição de Funcionários e CPB - Produção (juntas, menos de 1% do total) formam um único bloco.
    Área mínima: só os quadros que, pela proporção exata, ficariam menores que o necessário para ver e clicar (24x24 px)
    recebem esse mínimo; a diferença sai, proporcionalmente, dos demais. O layout é recalculado quando o período muda e
    quando a largura da área muda (inclusive ao abrir a aba). */
@@ -402,8 +402,8 @@ let selectedSubcategoria = null; // {grupo, subgrupo} | null — reseta a cada r
 const TM_LADO_MIN = 28;                       // lado (px) reservado para cada quadro minimo: sobram >= 24x24 px visiveis depois das folgas
 const TM_AREA_MIN = TM_LADO_MIN * TM_LADO_MIN;
 const TM_ALTURA_CAB = 22;                     // faixa com o nome da categoria
-const TM_GRUPO_JUNTO = ['PRODUCAO CENTRAL', 'REFEICAO FUNCIONARIOS', 'CPQ - PRODUCAO'];
-const TM_GRUPO_JUNTO_NOME = 'PRODUCAO CENTRAL / FUNCIONARIOS / CPQ';
+const TM_GRUPO_JUNTO = ['PRODUCAO CENTRAL', 'REFEICAO FUNCIONARIOS', 'CPB - PRODUCAO'];
+const TM_GRUPO_JUNTO_NOME = 'PRODUCAO CENTRAL / FUNCIONARIOS / CPB';
 let tmBlocos = null, tmTotal = 0, tmLarguraUsada = 0;
 
 // monta os blocos (categorias) e seus quadros (subcategorias) a partir de treemap_data
@@ -547,8 +547,8 @@ function tmDesenhar(){
       const cx = q.x + 1, cy = q.y + 1, cw = Math.max(q.w - 2, 1), ch = Math.max(q.h - 2, 1);
       const cell = tmElemento('treemap-cell');
       cell.style.cssText = `left:${cx}px;top:${cy}px;width:${cw}px;height:${ch}px;`;
-      cell.style.background = CHART_PALETTE[gi % CHART_PALETTE.length];
-      cell.style.opacity = (0.55 + 0.45 * (1 - q.item.ci / bloco.celulas.length)).toFixed(2);
+      // subcategorias menores em tom mais claro (mistura com o card, em vez de opacidade, para o texto manter o contraste)
+      cell.style.background = misturarCor('--surface', CHART_PALETTE[gi % CHART_PALETTE.length], 0.55 + 0.45 * (1 - q.item.ci / bloco.celulas.length));
       cell.dataset.grupo = c.grupo;
       cell.dataset.subgrupo = c.child.name;
       cell.addEventListener('click', () => selectSubcategoria(c.grupo, c.child));
@@ -579,6 +579,7 @@ function tmDesenhar(){
     });
   });
   tmLarguraUsada = W;
+  ajustarTextoSobreFundo(container.querySelectorAll('.treemap-cell'));   // texto claro ou escuro conforme a cor da célula
   if(selectedSubcategoria){
     container.querySelectorAll('.treemap-cell').forEach(c => {
       c.classList.toggle('selected', c.dataset.grupo === selectedSubcategoria.grupo && c.dataset.subgrupo === selectedSubcategoria.subgrupo);
@@ -705,7 +706,7 @@ function renderSubcategoriaFornecedores(grupoName, child){
         },
         scales:{
           x:{ stacked:true, grid:{display:false} },
-          y:{ stacked:true, ticks:{callback:(v)=> mode==='valor' ? fmtBRL(v) : fmtNum(v)}, grid:{color:'#EEF0F3'} }
+          y:{ stacked:true, ticks:{callback:(v)=> mode==='valor' ? fmtBRL(v) : fmtNum(v)}, grid:{color:cor('--grid')} }
         }
       }
     });
@@ -738,7 +739,7 @@ renderAll();
 } catch(err) {
   console.error('Erro ao montar o dashboard:', err);
   document.body.insertAdjacentHTML('afterbegin',
-    '<div style="background:#C0442C;color:#fff;padding:14px 24px;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;font-size:13px;">' +
+    '<div style="background:var(--red);color:var(--on-accent);padding:14px 24px;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;font-size:13px;">' +
     '<strong>Erro ao carregar o dashboard:</strong> ' + (err && err.message ? err.message : err) +
     '. Tente recarregar a página; se persistir, verifique se o arquivo foi aberto/baixado corretamente.' +
     '</div>');

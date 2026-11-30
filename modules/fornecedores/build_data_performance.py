@@ -18,7 +18,7 @@ Metodologia confirmada com a planilha de referencia da area (aba "OTIF 2026
     STATUS ("IN FULL") = OK quando Situacao Entrega = "Entrega Concluida (Todos os Produtos)"
     OTIF               = OK somente quando PRAZO=OK E STATUS=OK (ON TIME x IN FULL)
 
-A demanda "CPQ" (pedidos da central de producao, abastecimento interno) fica
+A demanda "CPB" (pedidos da central de producao, abastecimento interno) fica
 fora do calculo: o indicador mede a entrega dos fornecedores para as casas.
 
 Uso:
@@ -36,7 +36,7 @@ import pandas as pd
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
-EXCLUDE_DEMANDA = ['CPQ']  # ver nota de metodologia acima
+EXCLUDE_DEMANDA = ['CPB']  # ver nota de metodologia acima
 
 # Compradores exibidos na analise "Desempenho por comprador" (lista FIXA — e' o
 # unico ponto a editar para incluir/remover alguem). Todo comprador da base que
@@ -45,21 +45,20 @@ EXCLUDE_DEMANDA = ['CPQ']  # ver nota de metodologia acima
 #
 # Chave   = como identificar o comprador na base. A comparacao ignora
 #           maiusculas/minusculas, acentos e espacos extras, e aceita o nome
-#           exato OU o nome seguido de mais palavras (ex.: a chave "BRUNO"
-#           cobre "BRUNO COSTA"; "CARLA" cobre "CARLA MENDES").
+#           exato OU o nome seguido de mais palavras (ex.: a chave "RAFAEL"
+#           cobre "RAFAEL SOUZA"; "JULIANA" cobre "JULIANA PRADO").
 #           Use mais de uma palavra quando o primeiro nome sozinho for ambiguo.
 # Valor   = nome exibido na tabela.
-# Quem ainda nao existe na base (ex.: FABIO) simplesmente nao aparece — e passa
+# Quem ainda nao existe na base (ex.: LUCAS) simplesmente nao aparece — e passa
 # a aparecer sozinho, apos regenerar este arquivo, quando surgir nos dados.
 # (Nomes ficticios da base sintetica.)
 COMPRADORES_PERMITIDOS = {
-    'ANA PAULA': 'ANA PAULA',
-    'BRUNO': 'BRUNO',
-    'CARLA': 'CARLA',
-    'DIEGO': 'DIEGO',
-    'ELISA': 'ELISA',
-    'GABRIEL': 'GABRIEL',
-    'FABIO': 'FABIO',
+    'MARIANA': 'MARIANA',
+    'RAFAEL': 'RAFAEL',
+    'JULIANA': 'JULIANA',
+    'PATRICIA': 'PATRÍCIA',
+    'TIAGO': 'TIAGO',
+    'LUCAS': 'LUCAS',
 }
 
 

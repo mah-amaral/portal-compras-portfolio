@@ -10,7 +10,7 @@ const monthLabels = DATA.month_labels;
 
 Chart.defaults.font.family = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
 Chart.defaults.font.size = 11.5;
-Chart.defaults.color = '#5B6472';
+Chart.defaults.color = cor('--text-soft');
 
 const baseDate = new Date(DATA.base_date + 'T00:00:00');
 function dayOffsetToDate(offset){
@@ -544,11 +544,11 @@ function hRender(){
   if(temPreco){
     chartItemPreco = new Chart($h('chartItemPreco'), {
       type:'line',
-      data:{ labels, datasets:[{ data:precos, spanGaps:true, borderColor:'#0E6E6E', backgroundColor:'rgba(14,110,110,0.08)', fill:true, tension:.25, pointRadius:5, pointBackgroundColor:'#0E6E6E' }] },
+      data:{ labels, datasets:[{ data:precos, spanGaps:true, borderColor:cor('--accent'), backgroundColor:corA('--accent', 0.08), fill:true, tension:.25, pointRadius:5, pointBackgroundColor:cor('--accent') }] },
       options:{
         responsive:true, maintainAspectRatio:false,
         plugins:{legend:{display:false}, tooltip:{callbacks:{label:(ctx)=>' Preço médio: '+fmtPrecoUM(ctx.parsed.y, um)}}},
-        scales:{ y:{ticks:{callback:(v)=>fmtBRL(v)}, title:{display:!!um, text:'Preço médio (R$ / ' + um + ')'}, grid:{color:'#EEF0F3'}}, x:{grid:{display:false}} }
+        scales:{ y:{ticks:{callback:(v)=>fmtBRL(v)}, title:{display:!!um, text:'Preço médio (R$ / ' + um + ')'}, grid:{color:cor('--grid')}}, x:{grid:{display:false}} }
       }
     });
   }
@@ -566,8 +566,8 @@ function hRender(){
       datasets:[{
         label:'Valor gasto',
         data: valores,
-        borderColor:'#0E6E6E', backgroundColor:'rgba(14,110,110,0.08)', fill:true,
-        borderWidth:2.5, tension:0, pointRadius:5, pointHoverRadius:7, pointBackgroundColor:'#0E6E6E',
+        borderColor:cor('--accent'), backgroundColor:corA('--accent', 0.08), fill:true,
+        borderWidth:2.5, tension:0, pointRadius:5, pointHoverRadius:7, pointBackgroundColor:cor('--accent'),
       }]
     },
     options:{
@@ -578,7 +578,7 @@ function hRender(){
         tooltip:{callbacks:{label:(ctx)=>' Valor gasto: '+fmtBRL(ctx.parsed.y)}}
       },
       scales:{
-        y:{beginAtZero:true, title:{display:true, text:'Valor gasto (R$)'}, ticks:{callback:(v)=>fmtBRLCompact(v)}, grid:{color:'#EEF0F3'}},
+        y:{beginAtZero:true, title:{display:true, text:'Valor gasto (R$)'}, ticks:{callback:(v)=>fmtBRLCompact(v)}, grid:{color:cor('--grid')}},
         x:{title:{display:true, text:'Mês/ano'}, grid:{display:false}}
       }
     }
@@ -688,7 +688,7 @@ function renderInteligencia(){
     type:'line',
     data:{
       labels: curve.map(r => r[0]),
-      datasets:[{ label:'% acumulado do valor', data: curve.map(r => r[1]), borderColor:'#0E6E6E', backgroundColor:'rgba(14,110,110,0.06)', fill:true, pointRadius:0, borderWidth:2 }]
+      datasets:[{ label:'% acumulado do valor', data: curve.map(r => r[1]), borderColor:cor('--accent'), backgroundColor:corA('--accent', 0.06), fill:true, pointRadius:0, borderWidth:2 }]
     },
     options:{
       responsive:true, maintainAspectRatio:false,
@@ -698,7 +698,7 @@ function renderInteligencia(){
         label:(ctx)=>{ const idx=ctx.dataIndex; return ['Acumulado: '+curve[idx][1].toFixed(1)+'%', 'Classe: '+curve[idx][2]]; }
       }}},
       scales:{
-        y:{min:0,max:100, ticks:{callback:(v)=>v+'%'}, grid:{color:'#EEF0F3'}, title:{display:true,text:'% acumulado do valor'}},
+        y:{min:0,max:100, ticks:{callback:(v)=>v+'%'}, grid:{color:cor('--grid')}, title:{display:true,text:'% acumulado do valor'}},
         x:{ticks:{maxTicksLimit:12}, grid:{display:false}, title:{display:true,text:'Ranking de itens (1 = maior valor) — ' + periodLabel}}
       }
     }
@@ -706,7 +706,7 @@ function renderInteligencia(){
 
   const total = intel.abc_class_summary_items.reduce((a,d)=>a+d.valor,0);
   const cards = intel.abc_class_summary_items.map(d => `
-    <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid #F0F1F3;">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--slate-soft);">
       <div style="display:flex;align-items:center;gap:10px;">
         <span class="pill pill-${d.classe}">Classe ${d.classe}</span>
         <span style="font-size:12.5px;color:var(--text-soft);">${fmtNum(d.itens)} itens</span>
@@ -856,8 +856,8 @@ function renderGeoPriceTable(){
     const cells = it.precos.map(p => {
       if(p === null) return '<td class="price-empty">—</td>';
       const cls = cmcClass(p, min, max);
-      const bg = cls==='good' ? 'var(--accent-soft)' : cls==='warn' ? 'var(--amber-soft)' : '#FBEAE6';
-      const color = cls==='good' ? 'var(--accent-dark)' : cls==='warn' ? '#8A5A20' : 'var(--red)';
+      const bg = cls==='good' ? 'var(--green-soft)' : cls==='warn' ? 'var(--amber-soft)' : cor('--red-soft');
+      const color = cls==='good' ? 'var(--green-dark)' : cls==='warn' ? cor('--amber-dark') : 'var(--red)';
       return `<td class="price-cell" style="background:${bg};color:${color};">${fmtBRL(p)}<span class="um-suffix"> / ${it.um}</span></td>`;
     }).join('');
     const varLabel = it.variacao_pct === null ? '—' : ('+' + it.variacao_pct.toFixed(1).replace('.',',') + '%');
@@ -939,7 +939,7 @@ const topItensRotulos = {
     const {ctx} = chart;
     ctx.save();
     ctx.font = '600 11.5px ' + Chart.defaults.font.family;
-    ctx.fillStyle = '#121A2B';
+    ctx.fillStyle = cor('--text');
     ctx.textBaseline = 'middle';
     chart.getDatasetMeta(0).data.forEach((barra, i) => ctx.fillText(fmtBRL0(chart.data.datasets[0].data[i]), barra.x + 6, barra.y));
     ctx.restore();
@@ -995,7 +995,7 @@ function renderTopItens(){
   chartTopItens = new Chart($h('chartTopItens'), {
     type:'bar',
     data:{ labels: top.map(i => quebraRotulo(DATA.dict_itens[i], 34)),
-      datasets:[{ data: top.map(i => Math.round(valor[i] * 100) / 100), backgroundColor:'#0E6E6E', hoverBackgroundColor:'#0A5555', borderRadius:4, barPercentage:.78, categoryPercentage:.9 }] },
+      datasets:[{ data: top.map(i => Math.round(valor[i] * 100) / 100), backgroundColor:cor('--accent'), hoverBackgroundColor:cor('--accent-dark'), borderRadius:4, barPercentage:.78, categoryPercentage:.9 }] },
     options:{
       indexAxis:'y', responsive:true, maintainAspectRatio:false,
       layout:{padding:{right:92}},
@@ -1003,7 +1003,7 @@ function renderTopItens(){
         title:(it) => DATA.dict_itens[top[it[0].dataIndex]],
         label:(ctx) => ` Valor comprado: ${fmtBRL(ctx.parsed.x)} (${fmtPct1(100 * ctx.parsed.x / total)} da ${escopo})`,
       }}},
-      scales:{ x:{ beginAtZero:true, ticks:{callback:(v) => fmtBRLCompact(v)}, grid:{color:'#EEF0F3'} }, y:{ grid:{display:false}, ticks:{font:{size:11.5}} } }
+      scales:{ x:{ beginAtZero:true, ticks:{callback:(v) => fmtBRLCompact(v)}, grid:{color:cor('--grid')} }, y:{ grid:{display:false}, ticks:{font:{size:11.5}} } }
     },
     plugins:[topItensRotulos],
   });
@@ -1041,7 +1041,7 @@ renderTable();
 } catch(err) {
   console.error('Erro ao montar o modulo de Analise de Itens:', err);
   document.body.insertAdjacentHTML('afterbegin',
-    '<div style="background:#C0442C;color:#fff;padding:14px 24px;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;font-size:13px;">' +
+    '<div style="background:var(--red);color:var(--on-accent);padding:14px 24px;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;font-size:13px;">' +
     '<strong>Erro ao carregar o módulo:</strong> ' + (err && err.message ? err.message : err) +
     '</div>');
 }

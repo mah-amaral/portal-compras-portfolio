@@ -5,33 +5,32 @@
    Estrutura do gráfico de referência (analítico, limpo): eixos sem linha nem marcas, só a grade do eixo de valor,
    fina e clara; rótulo do valor em TODOS os pontos/barras (negrito, 12 px, na cor da série, sem sobreposição);
    legenda no topo à esquerda com traço; tooltip único; linhas de 3 px com marcador de borda branca.
-   Fontes, textos, grade e espaçamentos vêm da própria página (variáveis CSS do tema); as cores dos DADOS são as do
-   gráfico de referência (azul e âmbar), com uma paleta complementar quando há mais de duas.
+   Fontes, textos, grade, espaçamentos e as cores dos DADOS vêm do tema (shared/portal-tokens.css, via cor()):
+   séries --serie-1 a --serie-12, na mesma ordem em todas as páginas e nos dois modos (claro e escuro).
 
    Cores por significado (as mesmas em todas as páginas):
-     azul    GFX.cor.valor      valor comprado / gasto, PMP
-     âmbar  GFX.cor.indicador  indicadores: CMV, estoque (DIO)
-     roxo    GFX.cor.extra      terceira série (ex.: inflação)
+     café      GFX.cor.valor      valor comprado / gasto, PMP
+     caramelo  GFX.cor.indicador  indicadores: CMV, estoque (DIO)
+     musgo     GFX.cor.extra      terceira série (ex.: inflação)
    ===================================================================== */
 const cssVar = (nome, padrao) => (getComputedStyle(document.documentElement).getPropertyValue(nome) || '').trim() || padrao;
 const GFX = {
   fonte: getComputedStyle(document.body).fontFamily,
   tamanho: 12,                                   // fonte mínima de tudo que é texto no gráfico
   cor: {
-    texto: cssVar('--text', '#121A2B'),
-    suave: cssVar('--text-soft', '#5A6274'),     // rótulos de eixo
-    grade: cssVar('--border', '#E1E5EE'),        // linhas de grade
-    valor: '#186080',                            // azul do gráfico de referência
-    indicador: '#D9962A',                        // âmbar do gráfico de referência
-    extra: '#7E5BA6',                            // terceira cor (paleta complementar)
-    faixa: 'rgba(23,27,36,0.06)',                // área entre duas séries de linha (cinza claro da referência)
-    tooltipFundo: cssVar('--ink', '#121A2B'),
-    tooltipTexto: cssVar('--on-ink', '#EEF1F7'),
+    texto: window.cor('--text'),
+    suave: window.cor('--text-soft'),                   // rótulos de eixo
+    grade: window.cor('--grid'),                        // linhas de grade
+    valor: window.cor('--serie-1'),                     // café: valor comprado / gasto
+    indicador: window.cor('--serie-2'),                 // caramelo: indicadores (CMV, DIO)
+    extra: window.cor('--serie-3'),                     // musgo: terceira série (ex.: inflação)
+    faixa: window.corA('--text', 0.06),                // área entre duas séries de linha (cinza claro da referência)
+    tooltipFundo: window.cor('--ink'),
+    tooltipTexto: window.cor('--on-ink'),
   },
-  // categorias: as duas primeiras cores são as do gráfico de referência (azul e âmbar); as demais completam a série
-  // com tons distinguíveis entre si e dos dois primeiros (verde, roxo, dourado, rosa, ardósia, turquesa, marrom,
-  // azul-claro, oliva, cinza) — 12 cores, uma para cada categoria da base, sem repetir
-  paleta: ['#186080','#D9962A','#4C9F70','#7E5BA6','#E0B13A','#C8577E','#7A8CA0','#2AA3A3','#8C6D4F','#6FA8C9','#A3A83B','#9AA0A6'],
+  // categorias: café, caramelo, musgo, ardósia, terracota, areia, ameixa, eucalipto, mel, oliva, rosé e cinza-areia —
+  // 12 cores, uma para cada categoria da base, sem repetir
+  paleta: Array.from({length: 12}, (_, i) => cor(`--serie-${i + 1}`)),
   barra: { raio: 4, maxHorizontal: 24, maxVertical: 48 },
   linha: { largura: 3, ponto: 5 },
 };
@@ -125,10 +124,10 @@ const pluginRotulos = {
         const cor = ds.rotuloCor || corDoRotulo(Array.isArray(ds.backgroundColor) ? ds.backgroundColor[i] : ds.backgroundColor);
         if(horizontal){
           if(el.x + 6 + w <= chart.width - 2) pinta(txt, el.x + 6, el.y, cor, 'left');
-          else pinta(txt, el.x - 6, el.y, '#fff', 'right');
+          else pinta(txt, el.x - 6, el.y, window.cor('--surface'), 'right');
         } else {
           if(el.y - 6 - H >= 0) pinta(txt, el.x, el.y - 6 - H / 2, cor, 'center');
-          else pinta(txt, el.x, el.y + 6 + H / 2, '#fff', 'center');
+          else pinta(txt, el.x, el.y + 6 + H / 2, window.cor('--surface'), 'center');
         }
       });
     });
@@ -194,7 +193,7 @@ const legendaPadrao = () => ({
 // série de linha no padrão: 3 px, marcador circular com borda branca, sem suavização
 const estiloLinha = (cor, extra = {}) => Object.assign({
   borderColor: cor, backgroundColor: cor, borderWidth: GFX.linha.largura, tension: 0, fill: false,
-  pointRadius: GFX.linha.ponto, pointHoverRadius: GFX.linha.ponto + 1, pointBackgroundColor: cor, pointBorderColor: '#fff', pointBorderWidth: 2,
+  pointRadius: GFX.linha.ponto, pointHoverRadius: GFX.linha.ponto + 1, pointBackgroundColor: cor, pointBorderColor: window.cor('--surface'), pointBorderWidth: 2,
 }, extra);
 
 /* Gráfico de barras (uma série) no padrão.
@@ -242,7 +241,7 @@ function criarGrafico(cfg){
 function criarRosca(cfg){
   return new Chart(document.getElementById(cfg.canvas), {
     type: 'doughnut',
-    data: { labels: cfg.rotulos, datasets: [{ data: cfg.valores, backgroundColor: cfg.cores, borderWidth: 2, borderColor: '#fff' }] },
+    data: { labels: cfg.rotulos, datasets: [{ data: cfg.valores, backgroundColor: cfg.cores, borderWidth: 2, borderColor: window.cor('--surface') }] },
     options: {
       responsive: true, maintainAspectRatio: false, cutout: cfg.corte || '62%',
       layout: { padding: 4 },

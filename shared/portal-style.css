@@ -1,24 +1,11 @@
 :root{
-  --brand: #2453A6;
-  --brand-deep: #15306A;
-  --brand-light: #6E9BF0;
-  --brand-tint: #E8EEFA;
-  --ink: #121A2B;
-  --paper: #F6F7FA;
-  --surface: #FFFFFF;
-  --line: #E1E5EE;
-  --muted: #6B7385;
-  --active-green: #1F7A52;
-  --active-green-bg: #E7F3EC;
-  --sans-portal: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  --mono-portal: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
-  --radius-portal: 14px;
+  --radius-portal:14px;
 }
 
 /* ===================== Topbar (usado em todos os modulos) ===================== */
 .portal-topbar{
   background: var(--ink);
-  color:#EEF1F7;
+  color:var(--on-ink);
   font-family: var(--sans-portal);
   display:flex;
   align-items:center;
@@ -36,7 +23,7 @@
   min-width:0;
 }
 .portal-topbar .brand-mini img{
-  height:20px;
+  height:28px;
   display:block;
   flex-shrink:0;
 }
@@ -44,13 +31,13 @@
   font-family: var(--mono-portal);
   font-size:11.5px;
   letter-spacing:.05em;
-  color:rgba(238,241,247,0.65);
+  color:rgba(var(--on-ink-rgb),0.65);
   white-space:nowrap;
   overflow:hidden;
   text-overflow:ellipsis;
 }
 .portal-topbar .crumb strong{
-  color:#fff;
+  color:var(--on-ink);
   font-weight:600;
 }
 .portal-topbar .crumb-home-link{
@@ -59,16 +46,17 @@
   cursor:pointer;
 }
 .portal-topbar .crumb-home-link:hover{
-  color:#fff;
+  color:var(--on-ink);
   text-decoration:underline;
 }
+.portal-topbar .topbar-actions{display:flex;align-items:center;gap:8px;}
 .portal-back-btn{
   display:inline-flex;
   align-items:center;
   gap:6px;
-  background:rgba(255,255,255,0.08);
-  border:1px solid rgba(255,255,255,0.18);
-  color:#EEF1F7;
+  background:rgba(var(--on-ink-rgb),0.08);
+  border:1px solid rgba(var(--on-ink-rgb),0.18);
+  color:var(--on-ink);
   font-family: var(--sans-portal);
   font-size:12.5px;
   font-weight:600;

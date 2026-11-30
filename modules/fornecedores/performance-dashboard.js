@@ -150,7 +150,7 @@ let perfChartEvolucaoOtif;
 function renderEvolucaoOtif(){
   if(perfChartEvolucaoOtif) perfChartEvolucaoOtif.destroy();
   const serie = DATA.monthly_trend;
-  const verde = '#4C9F70';
+  const verde = cor('--green');
   perfChartEvolucaoOtif = new Chart(document.getElementById('perfChartEvolucaoOtif'), {
     data:{
       labels: serie.map(r => monthLabels[r.MES]),
@@ -160,7 +160,7 @@ function renderEvolucaoOtif(){
         estiloLinha(GFX.cor.indicador, {type:'line', label:'ON TIME', data: serie.map(r=>r.ontime_pct), borderDash:[6,4], pointRadius:3, order:2}),
         estiloLinha(verde, {type:'line', label:'IN FULL', data: serie.map(r=>r.infull_pct), borderDash:[6,4], pointRadius:3, order:2}),
         estiloLinha(GFX.cor.extra, {type:'line', label:'Média móvel (3m)', data: serie.map(r=>r.otif_media_movel), borderWidth:2, pointRadius:0, order:1}),
-        estiloLinha('#9AA0A6', {type:'line', label:'Meta', data: serie.map(r=>r.meta), borderWidth:1.5, borderDash:[2,3], pointRadius:0, order:3}),
+        estiloLinha(cor('--slate'), {type:'line', label:'Meta', data: serie.map(r=>r.meta), borderWidth:1.5, borderDash:[2,3], pointRadius:0, order:3}),
       ]
     },
     plugins:[pluginRotulos],
@@ -275,7 +275,7 @@ renderTendencias();
 } catch(err) {
   console.error('Erro ao montar a aba de Performance:', err);
   (document.getElementById('view-performance') || document.body).insertAdjacentHTML('afterbegin',
-    '<div style="background:#C0442C;color:#fff;padding:14px 24px;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;font-size:13px;border-radius:8px;margin-bottom:16px;">' +
+    '<div style="background:var(--red);color:var(--on-accent);padding:14px 24px;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;font-size:13px;border-radius:8px;margin-bottom:16px;">' +
     '<strong>Erro ao carregar a aba de Performance:</strong> ' + (err && err.message ? err.message : err) +
     '</div>');
 }

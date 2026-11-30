@@ -8,15 +8,24 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 ## [Unreleased]
 
 ### Alterado
-- O portal passa a representar uma **rede de cafeterias**, a Quintaluz Cafés: 23 lojas em três formatos (cafeteria,
-  bistrô e quiosque) e uma central de produção com torra própria.
-- Gerador de dados: novo catálogo de itens (cafés especiais, leites e bebidas vegetais, padaria, confeitaria, xaropes,
-  descartáveis), fornecedores, mix por formato, sazonalidade de inverno e choques de preço de café, cacau e leite.
-- CMC aberto em alimentos, **cafés** e bebidas; CMV e CMC por formato (cafeteria, bistrô e quiosque).
-- Commodities: famílias de café, leite, trigo, açúcar, cacau e frutas, e notícias de mercado do setor.
-- Pipeline, RFPs, Guia de Strategic Sourcing (texto, slides e PDF) com exemplos de cafeteria.
+- O portal passa a representar o **Bendito Café**, rede fictícia de **15 cafeterias** em quatro formatos (loja de rua,
+  shopping, quiosque e corporativo), em SP, RJ e outras capitais, com uma central de produção.
+- Categorias de compra: café em grão, laticínios, panificação e confeitaria, chás e infusões, xaropes e complementos,
+  bebidas prontas, descartáveis e embalagens, limpeza e MRO. Itens, fornecedores e compradores fictícios novos.
+- Dados regenerados com a mesma semente: sazonalidade por formato, blend de espresso e leite barista no topo da Curva
+  ABC e os mesmos casos de borda (grafias de fornecedor, intercompany, item reclassificado, loja nova, quiosque sem
+  código no CMC).
+- Nova identidade visual em tons de café com verde musgo: todas as cores e fontes centralizadas em
+  `shared/portal-tokens.css`; gráficos leem as mesmas variáveis (`shared/portal-tema.js`). Contraste AA conferido.
+- Tipografia Fraunces (títulos) e Inter (texto e números).
+- Logo, ícone e favicon do Bendito Café (`scripts/gerar_logo.py`); slides e PDF do Guia de Strategic Sourcing
+  refeitos na nova paleta.
 - Nas páginas, "casa" passa a ser "loja" e "vertical" passa a ser "formato".
-- Logo e favicon: xícara com o sol nascendo, nas mesmas cores.
+
+### Adicionado
+- Modo escuro, que segue o sistema, com botão no topo de todas as páginas para trocar e lembrar a escolha.
+- Aviso de empresa fictícia e dados sintéticos no rodapé de todas as páginas.
+- Mapas de calor e treemap escolhem a cor do texto pelo contraste com cada célula.
 
 ### Removido
 - Grupo "Assistente" do menu, com a página Supply Chat (`modules/supply-chat/`) e o servidor do assistente (`server/`).
@@ -34,7 +43,7 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 ## [1.0.0] - 2026-10-30
 
 ### Adicionado
-- Versão de portfólio do Portal de Compras, com a empresa fictícia **Grupo Quintaluz Gastronomia**.
+- Versão de portfólio do Portal de Compras, com uma empresa fictícia de restaurantes (substituída depois pelo Bendito Café).
 - Gerador de dados 100% sintéticos com semente fixa (`scripts/gerar_dados_sinteticos.py`) e reconstrução de todo o
   portal em um comando (`scripts/build_all.py`).
 - Identidade visual própria: logo, favicon e paleta azul-anil.

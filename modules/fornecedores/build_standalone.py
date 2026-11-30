@@ -9,7 +9,7 @@ ja que ele se destina a ser compartilhado sozinho, fora do contexto do Portal.
 Uso:
     python build_standalone.py
 
-Gera: dist/dashboard_fornecedores_quintaluz.html
+Gera: dist/dashboard_fornecedores_bendito_cafe.html
 """
 import os
 import re
@@ -70,7 +70,7 @@ def main():
     )
 
     os.makedirs(OUT_DIR, exist_ok=True)
-    out_path = os.path.join(OUT_DIR, 'dashboard_fornecedores_quintaluz.html')
+    out_path = os.path.join(OUT_DIR, 'dashboard_fornecedores_bendito_cafe.html')
     with open(out_path, 'w', encoding='utf-8') as f:
         f.write(html)
 

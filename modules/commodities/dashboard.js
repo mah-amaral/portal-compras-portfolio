@@ -18,11 +18,11 @@ const fmtPP = (f) => (f === null || f === undefined) ? '—' : (f > 0 ? '+' : ''
 const varClass = (f) => (f === null || f === undefined || Math.abs(f) < 0.0005) ? 'cm-flat' : (f > 0 ? 'cm-up' : 'cm-down');
 const varHtml = (f) => `<span class="${varClass(f)}">${fmtVar(f)}</span>`;
 
-const CHART_PALETTE = ['#0E6E6E','#C98A3B','#5B7FBF','#8A5AC9','#2F8F5B','#C0442C','#3E5C76','#94A0AF','#B8895A'];
+const CHART_PALETTE = [cor('--serie-1'),cor('--serie-2'),cor('--serie-4'),cor('--serie-7'),cor('--serie-3'),cor('--serie-5'),cor('--serie-8'),cor('--serie-12'),cor('--serie-9')];
 
 Chart.defaults.font.family = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
 Chart.defaults.font.size = 11.5;
-Chart.defaults.color = '#5B6472';
+Chart.defaults.color = cor('--text-soft');
 /* @@PAINEL-FIM */
 
 /* ===================== Tabs ===================== */
@@ -115,7 +115,7 @@ function renderPainel(){
   /* ---- cartões ---- */
   const cards = [
     {label:'Gasto nas commodities', value: fmtBRL(gastoSel), sub: gastoTotalPeriodo ? fmtPct1(100 * gastoSel / gastoTotalPeriodo) + ' do gasto de compras no período' : '—', cls:'accent-a'},
-    {label:'Preço pago (Quintaluz)', value: fmtVar(varPreco), sub: (varPreco === null ? 'sem comparação' : 'índice composto de ' + fams.length + (fams.length === 1 ? ' commodity' : ' commodities')) + semVar, cls:'accent-a'},
+    {label:'Preço pago (Bendito)', value: fmtVar(varPreco), sub: (varPreco === null ? 'sem comparação' : 'índice composto de ' + fams.length + (fams.length === 1 ? ' commodity' : ' commodities')) + semVar, cls:'accent-a'},
     {label:'IPCA de referência', value: fmtVar(varIpca), sub: ipcaRefNome + semVar, cls:'accent-b'},
     {label:'Dólar PTAX (venda)', value: ptaxFim ? fmtBRL2(ptaxFim) : '—', sub: `média de ${mesLabel(e)}` + (ptaxVar !== null ? ' · ' + fmtVar(ptaxVar) + ' no período' : ''), cls:'accent-b'},
   ];
@@ -136,11 +136,11 @@ function renderPainel(){
   }));
   const dsRef = [{
     label: ipcaAliIdx.some(v => v !== null) ? DATA.ipca_alimentacao.nome : '', data: ipcaAliIdx.slice(s, e + 1),
-    borderColor:'#5B6472', backgroundColor:'#5B6472', borderDash:[6, 4], tension:.25, pointRadius:3, borderWidth:1.8, spanGaps:false,
+    borderColor:cor('--text-soft'), backgroundColor:cor('--text-soft'), borderDash:[6, 4], tension:.25, pointRadius:3, borderWidth:1.8, spanGaps:false,
   }];
   if(unica) dsRef.push({
     label: 'IPCA — ' + unica.ipca.nome, data: ipcaFamIdx[0].slice(s, e + 1),
-    borderColor:'#C98A3B', backgroundColor:'#C98A3B', borderDash:[2, 3], tension:.25, pointRadius:3, borderWidth:1.8, spanGaps:false,
+    borderColor:cor('--amber'), backgroundColor:cor('--amber'), borderDash:[2, 3], tension:.25, pointRadius:3, borderWidth:1.8, spanGaps:false,
   });
   if(chartIndice) chartIndice.destroy();
   chartIndice = new Chart(document.getElementById('chartCmIndice'), {
@@ -149,7 +149,7 @@ function renderPainel(){
       responsive:true, maintainAspectRatio:false, interaction:{mode:'index', intersect:false},
       plugins:{ legend:{position:'bottom', labels:{boxWidth:10, usePointStyle:true}},
         tooltip:{callbacks:{label:(ctx) => ctx.parsed.y === null ? null : ` ${ctx.dataset.label}: ${ctx.parsed.y.toFixed(1).replace('.', ',')}`}} },
-      scales:{ y:{ ticks:{callback:(v) => String(v).replace('.', ',')}, grid:{color:'#EEF0F3'}, title:{display:true, text:'Índice (base 100)'} }, x:{grid:{display:false}} }
+      scales:{ y:{ ticks:{callback:(v) => String(v).replace('.', ',')}, grid:{color:cor('--grid')}, title:{display:true, text:'Índice (base 100)'} }, x:{grid:{display:false}} }
     }
   });
 
@@ -159,12 +159,12 @@ function renderPainel(){
   if(chartPtax) chartPtax.destroy();
   chartPtax = new Chart(document.getElementById('chartCmPtax'), {
     type:'line',
-    data:{labels, datasets:[{ label:'Dólar PTAX (venda), média do mês', data: ptaxMeses, borderColor:'#0E6E6E', backgroundColor:'rgba(14,110,110,0.08)',
-      fill:true, tension:.25, pointRadius:4, pointBackgroundColor:'#0E6E6E', spanGaps:false }]},
+    data:{labels, datasets:[{ label:'Dólar PTAX (venda), média do mês', data: ptaxMeses, borderColor:cor('--accent'), backgroundColor:corA('--accent', 0.08),
+      fill:true, tension:.25, pointRadius:4, pointBackgroundColor:cor('--accent'), spanGaps:false }]},
     options:{
       responsive:true, maintainAspectRatio:false,
       plugins:{ legend:{display:false}, tooltip:{callbacks:{label:(ctx) => ' Média do mês: ' + fmtBRL4(ctx.parsed.y)}} },
-      scales:{ y:{ticks:{callback:(v) => fmtBRL2(v)}, grid:{color:'#EEF0F3'}}, x:{grid:{display:false}} }
+      scales:{ y:{ticks:{callback:(v) => fmtBRL2(v)}, grid:{color:cor('--grid')}}, x:{grid:{display:false}} }
     }
   });
 
@@ -211,7 +211,7 @@ function renderPainel(){
     '<b>Como ler:</b> o preço pago é calculado com os registros de compra na unidade de referência de cada item (a de maior valor comprado), sem registros suspeitos — a mesma regra de Análise de Itens — ' +
     'e vira um índice encadeado mês a mês (itens com preço nos dois meses, ponderados pelo gasto do mês anterior; razões fora de 1/3 a 3 são ignoradas). ' +
     'Subir é custo maior para a compra (vermelho). O IPCA é preço ao consumidor, uma referência de mercado, não o preço de atacado. ' +
-    '<b>Fontes:</b> notas fiscais sintéticas da Quintaluz Cafés (fictícia); IPCA e dólar sintéticos, no formato das séries do IBGE (SIDRA 7060) e do Banco Central (SGS 10813). ' +
+    '<b>Fontes:</b> notas fiscais sintéticas do Bendito Café (fictício); IPCA e dólar sintéticos, no formato das séries do IBGE (SIDRA 7060) e do Banco Central (SGS 10813). ' +
     'Cada commodity reúne os itens de uma regra fixa (passe o mouse sobre "itens na base" para ver); cápsulas, xaropes e bebidas vegetais não entram por não terem referência pública confiável.';
 }
 document.getElementById('cmClear').addEventListener('click', () => { cmComm.clear(true); cmPeriodo.clear(true); renderPainel(); });
@@ -501,7 +501,7 @@ renderPainel();
 } catch(err) {
   console.error('Erro ao montar Commodities e Insights:', err);
   document.body.insertAdjacentHTML('afterbegin',
-    '<div style="background:#C0442C;color:#fff;padding:14px 24px;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;font-size:13px;">' +
+    '<div style="background:var(--red);color:var(--on-accent);padding:14px 24px;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;font-size:13px;">' +
     '<strong>Erro ao carregar a página:</strong> ' + (err && err.message ? err.message : err) +
     '. Tente recarregar; se persistir, verifique se os arquivos foram abertos/baixados corretamente.' +
     '</div>');
