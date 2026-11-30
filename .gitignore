@@ -52,3 +52,6 @@ credentials*.json
 
 # Simulacao local do endereco do GitHub Pages (usuario.github.io/repositorio/)
 _preview/
+
+# Configuração local do Claude Code
+.claude/
